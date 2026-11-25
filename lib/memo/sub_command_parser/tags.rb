@@ -11,12 +11,18 @@ module Memo
       def execute(str: 'tags', argv: '')
         parsed = {}
 
-        OptionParser.new do |opt|
-          tags_spec_list.each do |spec|
-            opt.on(spec.short, spec.long, spec.desc)
+        begin
+          OptionParser.new do |opt|
+            tags_spec_list.each do |spec|
+              opt.on(spec.short, spec.long, spec.desc)
+            end
           end
+            .parse(argv, into: parsed)
+        rescue OptionParser::InvalidOption => e
+          puts Memo::Message::UNKNOWN_OPTION
+          puts e
+          exit 2
         end
-          .parse(argv, into: parsed)
 
         to_error_message(:too_many_options, str) if parsed.size > 1
 

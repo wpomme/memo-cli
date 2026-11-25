@@ -18,7 +18,8 @@ class TestSetup < Minitest::Test
 
     describe('#execute') do
       def setup
-        # 元のsetupについて、prepareを動作させないために、superを削除する
+        # prepareを動作させないためにsuperをコメントアウトする
+        # super
         test_database_filename = 'memo_test.db'
         @test_database_path = Memo::Config.target_database(database_filename: test_database_filename)
         @db = Memo::Database.db(database_path: @test_database_path)
@@ -37,21 +38,13 @@ class TestSetup < Minitest::Test
   end
 
   describe('Database::DB') do
-    # it('本番環境と接続できること') do
-    #   prepare = Memo::DB::Prepare.execute
-    #
-    #   expected_object = Sequel::SQLite::Database
-    #
-    #   _(prepare).must_be_instance_of(expected_object)
-    # end
-
-    it('テスト環境と接続できること。指定したDBファイルがなければ作成する') do
+    it('環境と接続できること') do
       skip 'TODO'
-      @db.synchronize do |conn|
-        expected_object = SQLite3::Database
+      prepare = Memo::DB::Prepare.execute
 
-        _(conn).must_be_instance_of(expected_object)
-      end
+      expected_object = Sequel::SQLite::Database
+
+      _(prepare).must_be_instance_of(expected_object)
     end
   end
 end

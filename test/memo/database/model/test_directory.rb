@@ -8,7 +8,7 @@ class TestDirectory < Minitest::Test
 
     describe('#directory') do
       it('Directoryモデルのインスタンスを動的に作成できること。そのモデルのスーパークラスがSequel::Modelであること') do
-        skip 'TODO'
+        skip 'Database::Modelは現在未使用'
         # Directoryクラスを動的に生成する
         # Memo::DB::Model.directory
 

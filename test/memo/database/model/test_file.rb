@@ -8,7 +8,7 @@ class TestFile < Minitest::Test
   describe('Model::File') do
     describe('#new') do
       it('Fileモデルのインスタンスを動的に作成できること。そのモデルのスーパークラスがSequel::Modelであること') do
-        skip 'TODO'
+        skip 'Database::Modelは現在未使用'
         file = Memo::Database::Model::File.new
 
         _(file).must_be_instance_of(Memo::Database::Model::File)

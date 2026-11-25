@@ -6,16 +6,8 @@ class TestPrepare < Minitest::Test
   include MemoDBTestLifecycleHooks
 
   describe('#execute') do
-    # it('本番環境と接続できること') do
-    #   prepare = Memo::DB::Prepare.execute
-    #
-    #   expected_object = Sequel::SQLite::Database
-    #
-    #   _(prepare).must_be_instance_of(expected_object)
-    # end
-
-    it('テスト環境と接続できること。指定したDBファイルがなければ作成する') do
-      skip 'TODO'
+    it('dbがブロックを受け取った場合の動作') do
+      skip 'TODO: DBへの接続が接続され、多重にならないことを確認する'
       Memo::Database::Prepare.execute(database_path: @database_path) do |conn|
         expected_object = Sequel::SQLite::Database
 
@@ -23,12 +15,8 @@ class TestPrepare < Minitest::Test
       end
     end
 
-    it('dbがブロックを受け取った場合の動作') do
-      skip 'TODO'
-    end
-
     it('dbがブロックを受け取らなかった場合の動作') do
-      skip 'TODO'
+      skip 'TODO: DBへの接続が接続され、多重にならないことを確認する'
     end
   end
 end

@@ -34,6 +34,9 @@ module Memo
       memo CLIにそのようなサブコマンドはありません。
       適切なサブコマンドを指定してください。
     UNKNOWN
+    UNKNOWN_OPTION = <<~U_OPT
+      不明なオプションです。ヘルプコマンドを参照して適切なオプション・引数を取ってください。
+    U_OPT
     NO_EMPTY_TAGS_FILE_LIST = <<~NO_EMPTY
       タグ付けされていないファイルはありませんでした。
     NO_EMPTY

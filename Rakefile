@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
+# rake build, install, releaseに必要
 require 'bundler/gem_tasks'
+# rake testを実行するのに必要
 require 'minitest/test_task'
 require 'English'
 

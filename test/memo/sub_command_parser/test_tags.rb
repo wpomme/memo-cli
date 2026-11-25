@@ -52,22 +52,38 @@ class TestSubCommandParserTags < Minitest::Test
           end
         end
 
-        it 'memo tags -hの場合' do
-          skip 'TODO: ヘルプメッセージを表示する'
+        it '-h, --helpを受け取った場合は、ヘルプメッセージを出力して正常終了する' do
           argv = 'tags'
           options = ['-h', '--help']
 
           args = options.map { |opt| [argv, opt] }
 
-          args.each do |arg|
-            actual = @scp.execute(argv: arg)
-            _(actual).must_equal({ argv => :name })
+          out, = capture_io do
+            exception = assert_raises(SystemExit) do
+              args.each do |arg|
+                actual = @scp.execute(argv: arg)
+                _(actual).must_equal({ argv => :name })
+              end
+            end
+
+            _(exception.status).must_equal(0)
           end
+
+          _(out).wont_be_empty
         end
 
         it '登録されていないオプションが入力された場合は、エラーメッセージを返す' do
-          skip 'TODO'
-          ['-b']
+          skip 'TODO: OptionParser::InvalidOptionではなく、Minitestのcommand failedの例外が創出されてしまっている'
+          argv = 'tags'
+          option = '-z'
+
+          out, = capture_io do
+            assert_raises(Exception) do
+              @scp.execute(argv: [argv, option])
+            end
+          end
+
+          _(out).wont_be_empty
         end
 
         # TODO: 全通りについてテストする
