@@ -72,6 +72,26 @@ class TestSubCommandParserTags < Minitest::Test
           _(out).wont_be_empty
         end
 
+        it '最初にヘルプを示すオプションを取った場合は、他のオプションを取ってもヘルプメッセージを出力して正常終了する' do
+          argv = 'tags'
+          options = ['-hn', '--help -n', '-he']
+
+          args = options.map { |opt| [argv, opt] }
+
+          out, = capture_io do
+            exception = assert_raises(SystemExit) do
+              args.each do |arg|
+                actual = @scp.execute(argv: arg)
+                _(actual).must_equal({ argv => :name })
+              end
+            end
+
+            _(exception.status).must_equal(0)
+          end
+
+          _(out).wont_be_empty
+        end
+
         it '登録されていないオプションが入力された場合は、エラーメッセージを返す' do
           skip 'TODO: OptionParser::InvalidOptionではなく、Minitestのcommand failedの例外が創出されてしまっている'
           argv = 'tags'
@@ -103,17 +123,18 @@ class TestSubCommandParserTags < Minitest::Test
           _(actual).must_equal(expected)
         end
 
-        it '第三引数も存在する場合は、エラーメッセージを表示する' do
-          skip 'TODO: OptionParserだと何もしないので、引数はスルーする'
+        it '引数が二つ以上ある場合は、エラーメッセージを表示する' do
           argv = 'tags'
-          options = ['-n', '--name', '-c', '--count']
-          rest_argv = 'foo'
 
-          # exit 2を使うかも
-          options.map { |opt| [argv, opt, rest_argv] }
-            .map do |args|
-            @scp.execute(argv: args)
+          actual, = capture_io do
+            exception = assert_raises(SystemExit) do
+              @scp.execute(argv: [argv, '-n', '-c'])
+            end
+
+            _(exception.status).must_equal(2)
           end
+
+          _(actual).wont_be_empty
         end
       end
     end

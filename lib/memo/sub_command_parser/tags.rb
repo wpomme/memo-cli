@@ -9,6 +9,8 @@ module Memo
       Spec = Data.define(:short, :long, :desc)
 
       def execute(str: 'tags', argv: '')
+        to_error_message(:too_many_args, str) if argv.size > 2
+
         parsed = {}
 
         begin
