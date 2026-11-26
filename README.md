@@ -59,6 +59,24 @@ bundle exec ruby -Itest test/memo/test_view.rb
 # ただし正常系しかテストできていない
 rake e2e
 ```
+#### ドキュメント生成
+- `rdoc`で生成する
+- `rdoc --server`でブラウザでドキュメントが読める
+
+#### カバレッジ取得
+- simplecovを使う
+    - https://github.com/simplecov-ruby/simplecov
+    - READMEに取得方法の記載がある
+
+- 使い方
+1. test/helper.rbの**一番上**に次のコードを書く
+```ruby
+require 'simplecov'
+SimpleCov.start
+```
+
+2. `rake`を実行
+3. `simplecov open`でカバレッジが取得できる
 
 ### TODO・アイディアリスト・アーキテクチャ
 - `TODO.md`に記載

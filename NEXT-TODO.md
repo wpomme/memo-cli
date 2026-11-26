@@ -5,12 +5,13 @@
     - setupは1. create/drop tables, 2. Seeder, 3. schemaの三つに分けられる
     - prepare, serupのところのテストコードを追加する
 
-## リファクタリング
+## リファクタリング・更新
 - rubocopのメトリクスによるリファクタリングを行う
 - memo.rbのrequire_relativeを簡単にする
     - ディレクトリごとにincludeできそう
 - 次のクラスのexecuteを特異メソッドにする
     - View, Command, SubCommand, SubCommandParser
+- rdocにより生成されるドキュメントを整理する
 
 ## 機能追加
 - 各メモファイルのfront matterにcreated_at, updated_atを挿入する

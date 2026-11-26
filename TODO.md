@@ -15,9 +15,6 @@ git grep 'TODO: '
 git grep "skip 'TODO'"
 ```
 
-- Rdocかyardの導入、coverageの取得
-    - coverage: https://docs.ruby-lang.org/ja/latest/library/coverage.html
-    - simpleCov: https://github.com/simplecov-ruby/simplecov
 - test/helperを分割する
     - 少なくとも、require部分とhooks部分に分ける
 - git push前のhooksを作成する

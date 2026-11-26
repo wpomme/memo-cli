@@ -93,7 +93,7 @@ class TestSubCommandParserTags < Minitest::Test
         end
 
         it '登録されていないオプションが入力された場合は、エラーメッセージを返す' do
-          skip 'TODO: OptionParser::InvalidOptionではなく、Minitestのcommand failedの例外が創出されてしまっている'
+          skip 'TODO: OptionParser::InvalidOptionではなく、Minitestのcommand failedの例外が送出されてしまっている'
           argv = 'tags'
           option = '-z'
 

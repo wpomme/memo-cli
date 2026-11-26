@@ -19,7 +19,7 @@ group :development do
   gem 'minitest', '~> 6.0.6'
   gem 'minitest-mock', '~> 5.27'
   gem 'rubocop', '~> 1.21'
+  gem 'simplecov', '~> 1.3.2'
 
   gem 'neovim', '~> 0.10.0'
-  gem 'yard', '~> 0.9.45'
 end
