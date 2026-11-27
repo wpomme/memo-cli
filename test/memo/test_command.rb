@@ -3,16 +3,20 @@
 class TestCommand < Minitest::Test
   describe 'Command' do
     describe '#execute' do
-      it 'listを受け取ったら、Memo::View::List#executeを呼び出すこと' do
-        skip 'TODO'
-        mock = Minitest::Mock.new
-        mock.expect(:execute, nil, [{ word: nil }])
+      it 'dirsを受け取ったら、Memo::View::Dirs#executeを呼び出すこと' do
+        cmd = Memo::Command.new
 
-        Memo::View::List.stub(:new, mock) do
-          Memo::Command.new.execute(['list'])
+        calls = []
+        fake_dirs = Object.new
+        fake_dirs.define_singleton_method(:execute) { |**_| calls << true }
+
+        Memo::View::Dirs.stub(:new, fake_dirs) do
+          capture_io do
+            cmd.execute(['dirs'])
+          end
         end
 
-        mock.verify
+        assert_equal 1, calls.size
       end
     end
   end
