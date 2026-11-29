@@ -46,9 +46,7 @@ module MemoLifecycleHooks
 
     @test_mock_target_dir = @target_dir_hash[mock_target_dir]
     @test_mock_dir = 'mock-dir/'
-    # TODO: mock_filenameにする
-    @fixed_filename = 'mock-file'
-    # TODO: mock_duplicated_filenameにする
-    @fixed_duplicated_filename = 'mock-dup-file'
+    @mock_filename = 'mock-file'
+    @mock_duplicated_filename = 'mock-dup-file'
   end
 end

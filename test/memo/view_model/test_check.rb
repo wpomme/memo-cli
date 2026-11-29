@@ -25,7 +25,7 @@ class TestViewModelCheck < Minitest::Test
       it '重複するファイル名のファイルが含まれていること' do
         actual = @vm.execute
 
-        _(actual).must_include(@fixed_duplicated_filename)
+        _(actual).must_include(@mock_duplicated_filename)
       end
 
       it '重複するファイル名について、そのディレクトリ名が含まれていること' do
