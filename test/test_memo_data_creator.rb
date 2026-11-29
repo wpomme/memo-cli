@@ -7,7 +7,7 @@ require 'fileutils'
 
 class TestMemoDataCreator
   def initialize
-    this_repo_dir = `git rev-parse --show-toplevel`.chomp
+    this_repo_dir = File.expand_path('../', __dir__)
     mock_target_dirs = [File.join(this_repo_dir, '/mock-data/')].concat(Memo::Config.target_dirs)
     @target_dir_hash = mock_target_dirs.map.with_index(1).to_h do |target_dir, index|
       basename = File.basename(target_dir)

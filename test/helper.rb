@@ -32,10 +32,8 @@ end
 module MemoLifecycleHooks
   def setup
     super
-    # TODO: パフォーマンスのために`git rev-parse --show-toplevel`の結果は共有したい
     # TODO: test_memo_data_creatorのnewと共用にする。ロジックが同じで、片方を変更すると、テストが失敗するため
-    # this_repo_dir = `git rev-parse --show-toplevel`.chomp
-    this_repo_dir = '/Users/hy/repo/memo-cli'
+    this_repo_dir = File.expand_path('../', __dir__)
     mock_target_dir = File.join(this_repo_dir, '/mock-data/')
     mock_target_dirs = [mock_target_dir].concat(Memo::Config.target_dirs)
     @target_dir_hash = mock_target_dirs.map.with_index(1).to_h do |target_dir, index|
