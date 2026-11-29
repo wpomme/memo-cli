@@ -846,6 +846,50 @@ module Memo
       ```
     HOVER_FILE
 
+    TEST_SETUP_FILE_CONTENT = <<~SETUP_FILE
+      ---
+      tags: ["Java", "Setup"]
+      ---
+      ## Java setup: Javaプロジェクトのセットアップ
+      ### インストール・パス
+      - インストール
+          - homebrewを使った
+
+      - パス
+          - `brew info java`で分かる
+
+      ### gradleによるプロジェクトのセッツアップ(WIP)
+      - gradleのインストール
+          - homebrewを使った
+
+      - パスなどのセットアップ
+          - gradleのドキュメントを確認すること
+              - https://docs.gradle.org/current/userguide/installation.html
+              - #JAVA_HOMEが必要
+
+      - プロジェクトのセットアップ
+          - `gradle init`を実行する
+              - javaのバージョンは`java -version`で確認すること
+          - * Application => Java => Single application projectを選択する
+              - まだLibraryを使うような場面がない
+              - Basicは空のテンプレートが出来るだけ
+
+      - 実行
+          - 補足: `java path/to/App.java`でもファイルの実行は可能
+      ```bash
+      ./gradlew run
+
+      ## なお、./gradlewのタスク一覧は次のコマンドで確認可能
+      ./gradlew tasks
+
+      ## その他、runコマンドのヘルプは次の通り
+      ./gradlew help --task run
+
+      ## テストの実行
+      ./gradlew test
+      ```
+    SETUP_FILE
+
     TEST_CONSOLE_FILE_CONTENT = <<~CONSOLE_FILE
       ---
       tags: ["JavaScript", "Debug", "I/O"]
@@ -1182,6 +1226,18 @@ module Memo
       ```
     RAKE_FILE
 
+    TEST_RUBY_FILE_CONTENT = <<~RUBY_FILE
+      ---
+      tags: ["Ruby", "CLI", "documentation"]
+      ---
+      ## Ruby
+      - manコマンドでCLIのrubyコマンドの使い方を見ることができる
+          - テストで何が行われているかとか、ワンライナーの書き方とかで参考になるかも
+      ```bash
+      man ruby
+      ```
+    RUBY_FILE
+
     TEST_STRING_FILE_CONTENT = <<~STRING_FILE
       ---
       tags: ["Ruby", "string", "Creation", "Concatenation", "データ構造"]
@@ -1383,19 +1439,19 @@ module Memo
 
       ### help の読み方 (vim と共通)
       - helpを全画面で見る
-      ```
+          - 一度`:h | only`と打ってから`h | <manual>`と打ってもOK
       :h | only
-      # それか<Ctrl-W> H を押して、高さを最大にする
-      # なお、<Ctrl-W> K を押して、幅を最大にすると、高さが半分になってしまう
+      - それか<Ctrl-W> H を押して、高さを最大にする
+      - なお、<Ctrl-W> K を押して、幅を最大にすると、高さが半分になってしまう
 
       # ユーザーマニュアルの目次を開く
-      :h user-manual
+      `:h user-manual`
 
       # 指定した項目を開く
-      :h usr_06.txt
+      `:h usr_06.txt`
 
       # キーの表記法(Key Notation) を確認する
-      :h key-notation
+      `:h key-notation`
 
       # vim.keymap.set へ移動するには
       <- :h -> lua の項目だった
@@ -1405,61 +1461,59 @@ module Memo
       3. keymap で検索して、ジャンプしていけば、vim.keymap.set のドキュメントに辿り着く
 
       # 定義へ移動、元のページに戻る
-      ## Ctrl+] でそのキーワードの詳細へ移動する
-      ## Ctrl+T, Ctrl+O で元の場所に戻る
-      ```
+      - Ctrl+] でそのキーワードの詳細へ移動する
+      - Ctrl+T, Ctrl+O で元の場所に戻る
 
       ### helpgrep
-      ```
       ## neovim のhelp の中を検索する
       :helpgrep <word>
 
       ## 次の検索結果に移動するには
       :cn, :cne, :cnext
       -> ]q でも移動できる
-      ```
     READ_HELP_FILE
 
-    TEST_SCRIPT_FILE_CONTENT = <<~SCRIPT_FILE
+    TEST_REGISTERS_FILE_CONTENT = <<~REGISTERS_FILE
       ---
-      tags: ["neovim"]
+      tags: ["neovim", "register", "WIP"]
       ---
-      ## Neovim のスクリプト作成
+      ## Registers: Vimnのレジスタについて
+      ### ドキュメント
+          - `:h | registers`など
+
+      ### レジスタの種類
+      - テキストやコマンドを保存する場所
+      - 10種類もある
+      1. 無名レジスタ(The unnamed register "")
+          - 最後に使用されたレジスタ
+          - "でアクセスできる
+
+      2. 番号付きレジスタ(10 numbered registers "0 to "9)
+      3. The small delete register "-
+          - 一行以下の文字列が削除されたときにこのレジスタに文字列が入る
+          - ただし、`x`で文字を消したときは使用されない
+
+      ### WIP
       ```
-      # 組み込み関数のリスト
-      :help function-list
-      # 組み込み関数の詳細
-      :help vimscript-functions
-
-      # 定義へ移動、元のページに戻る
-      ## Ctrl+] でそのキーワードの詳細へ移動する
-      ## Ctrl+T, Ctrl+O で元の場所に戻る
+      4. 26 named registers "a to "z or "A to "Z
+      5. Three read-only registers ":, "., "%
+      6. Alternate buffer register "#
+      7. The expression register "=
+      8. The selection registers "* and "+
+      9. The black hole register "_
+      10. Last search pattern register "/
       ```
+    REGISTERS_FILE
 
-      ## スクリプトを実行
-      ```
-      # コマンドラインモードで%lua と打つと、そのバッファがluaで実行される
-      # line() などの組み込みコマンドはvim.fn.line() などとする必要がある
-      :%lua
-
-      # または-l オプションを付けて実行する
-      nvim -l script.lua
-
-      # スクリプトの作成・デバッグ
-      # -u で設定ファイルを指定して読み込む
-      nvim -u script.lua <filename>
-
-      # 例
-      ## keymap.lua を読み込んで files.js を編集する
-      nvim -u keymap.lua files.js
-      ```
-
-      - 注意: デフォルトの設定ファイルは読み込まれなくなってしまう
-      - swapfileに関する警告が出るので、swapfile = falseを追加しておくといい
-      ```lua
-      vim.opt.swapfile = false
-      ```
-    SCRIPT_FILE
+    TEST_LSP_FILE_CONTENT = <<~LSP_FILE
+      ---
+      tags: ["neovim", "設定"]
+      ---
+      # Neovim LSP: NeovimのLSP設定
+      - ログの確認
+          - `:checkhealth lsp`
+          - LSPが有効なら、最初の方に該当のLSPがActiveというメッセージが出ている
+    LSP_FILE
 
     TEST_TIPS_FILE_CONTENT = <<~TIPS_FILE
       ---
@@ -1488,6 +1542,14 @@ module Memo
       - object-motion: オブジェクト単位での移動
           - https://vim-jp.org/vimdoc-ja/motion.html#object-motions
           - `)`や`]]`で移動できる
+
+      - 連番の作成
+          - ドキュメント: h | ^a
+              - help | CTRL-A と同じ意味
+      1. 一行ごとに0を置く
+      2. 矩形ビジュアルモード(<C-v>)で、数字を選択する
+      3. g<C-a>で連番になる
+          - 最初から連番だと、次は二の倍数の連番になる
     TIPS_FILE
 
     TEST_REACT_FILE_CONTENT = <<~REACT_FILE
@@ -1857,361 +1919,528 @@ module Memo
       ```
     COMMAND_HISTORY_FILE
 
-    TEST_EMACS_FILE_CONTENT = <<~EMACS_FILE
+    TEST_TEST_DOUBLE_FILE_CONTENT = <<~TEST_DOUBLE_FILE
       ---
-      tags: ["TUI", "Tips"]
+      tags: ["Test", "glossary"]
       ---
-      ## Emacs: エディター
-      ### 基本
-      - メタキー: optionキーを使う
-          - 例: M-v: 前の画面へスクロールする
-              - optionキーとvキーを同時に押せばいい
-      - 設定上の問題で、ghosttyではメタキーが無効になっている
+      ## Test Double: テストダブル - 実際のコンポーネントを置き換える代替品
+          - Imposterとも呼ぶ
 
-      - Emacsを終了する
-          - C-x C-c
-      - コマンドを中断する
-          - C-g
+      1. Test Stub: スタブ
+      2. Test Spy: スパイ
+      3. Mock Object: モック
+      4. Fake Object: フェイク
+      5. Dummy Object: ダミー
+    TEST_DOUBLE_FILE
 
-      ### 移動
-          - (*Vim): Vimの設定ファイルで同様の設定にしているキーバインド
-          - (!): 重要
-      - 画面のスクロール
-          - 次: C-v
-          - 前: M-v
-      - 段落単位でのの移動(!)
-          - 次: M-a
-          - 前: M-e
-      - 行の移動
-          - 次: C-n (*Vim)
-          - 前: C-p (*Vim)
-      - カーソルの移動
-          - 次: C-f
-          - 前: C-b
-      - 単語単位でのの移動
-          - 次: M-f
-          - 前: M-b
-      - 行頭、行末への移動
-          - 行頭: C-a
-          - 行末: C-e
-      - ファイルの先頭と最後へ移動
-          - 先頭: M-< (option + shift + ,)
-          - 最後: M-> (option + shift + .)
-
-      ### 移動２
-      - カーソルをウィンドウの一番上に移動させる
-          - C-u 0 C-l
-          - vimだと本来はHで同様の動作ができる
-              - Hは行頭へ移動するように変更している
-
-      ## コマンド操作
-      - Undo:
-          - C-x u
-          - C-_ (CTRL + Shift +「ろ」)
-          - C-/(効かない！)
-
-      ## 文字列検索
-          - C-s (Tmuxのメタキーに設定していて効かない！)
-
-      ## ウィンドウの操作
-      - ウィンドウを一つにする: C-x 1
-
-      ## 挿入・削除
-      - 挿入はカーソルを移動させて文字を入力すればいい
-      - 一文字ずつ削除
-          - DEL: 後
-          - C-d: 前
-
-
-      ## 例
-      - 改行
-      <kbd>C</kbd> + <kbd>o</kbd>
-      - 先の行を消す
-      <kbd>C</kbd> + <kbd>k</kbd>
-      - 前の行を消す
-      <kbd>C</kbd> + <kbd>u</kbd>
-      - 単語を消す
-      <kbd>C</kbd> + <kbd>w</kbd>
-      - 一文字を消す
-      <kbd>C</kbd> + <kbd>h</kbd>
-    EMACS_FILE
-
-    TEST_LAZYGIT_FILE_CONTENT = <<~LAZYGIT_FILE
-      ---
-      tags: ["TUI", "Terminal", "git"]
-      ---
-      ## lazygit: git status, git addなどの操作を簡単にするTUI
-      ### 基本
-      - <space>: stagedとuntrackedをトグルする
-      - e: 該当のファイルを編集する
-      - q: lazygitを閉じる
-      - ?: キーマッピングの一覧を見る
-          - <esc>でキーマッピングの画面を閉じる
-
-      - 画面下部の方に主要なキーマッピングが載っているので要確認
-    LAZYGIT_FILE
-
-    TEST_TMUX_FILE_CONTENT = <<~TMUX_FILE
+    TEST_GHOSTTY_FILE_CONTENT = <<~GHOSTTY_FILE
       ---
       tags: ["TUI", "Terminal"]
       ---
-      ## tmux: Terminal Multiplexer
-      ### 例
-      - 10番目以降のwindowに移動する
-          - 番号を指定して移動する
-          `prefix + '`
-          - インタラクティブな移動
-          `prefix + w`
+      ## 例
+      - 新規タブを作成
+      <kbd>⌘</kbd> + <kbd>T</kbd>
 
-      - セッション
-          - セッションに名前を付けて起動する
-              `tmux new -s <session-name>`
-          - 指定したセッションを起動する
-              `tmux attach -t <target-session>`
-          - 次のセッションに移動する
-              `prefix )`
-          - 前のセッションに移動する
-              `prefix (`
+      - タブを移動
+          - <kbd>Shift</kbd> + <kbd>⌘</kbd> + <kbd>[</kbd>
+          - <kbd>Shift</kbd> + <kbd>⌘</kbd> + <kbd>]</kbd>
+    GHOSTTY_FILE
 
-              * target-sessionは次の順番で決まる
-              1. $ のついたsession ID
-              2. セッションの正確な名前
-              ...
-
-          - セッションを一時終了する(Detach)
-              - `prefix + d`
-          - 直前のセッションに戻る(Attach)
-              - `tmux a` or `tmux attach`
-              1例: 間違ってDetachしたときは`tmux attach`で復元する
-              2例: 複数のセッションを起動させるとき、最初のセッションをDetachして、ターミナルで新しいtmuxを起動させる
-                  - その際は、tmuxに名前を付けると良さそう
-                  - ほとんど不具合を起こさない開発サーバーにtmux1を割り当てて、それ以外をtmux2にするとか?
-
-
-      - ウィンドウ
-          - 全てのウィンドウの一覧を表示
-          `tmux list-windows`
-
-          - 現在開いているウィンドウを完全に終了する
-          `Ctrl + d`
-              - `prefix + d`としてしまうと、セッションがDetachとなるので注意すること
-
-          - ウィンドウを番号指定で閉じる
-          `tmux kill-window -t <session-name>:<window-number>`
-              - 例: 現在のセッションの５番目のウィンドウを閉じる
-              `tmux kill-window -t 5`
-
-          - ウィンドウの名前を変更する
-          `prefix + ,`
-
-      - その他
-          - tmuxのコマンド一覧
-          `tmux list-commands`
-
-      - tmuxのドキュメント
-          - tmux attachのドキュメントを探す
-          1. `man tmux`
-          2. `/attach-session`
-
-          - tmux newのドキュメントを探す
-          1. `tmux list-commnads | grep new`
-    TMUX_FILE
-
-    TEST_NULL_FILE_CONTENT = <<~NULL_FILE
-      ## null: 存在しない・無効であることを示す
-      ### 定義
-          - ref: https://developer.mozilla.org/ja/docs/Glossary/Null
-              > 存在しないまたは無効なオブジェクトやアドレスへの"ポインター参照"を表します。
-          - ヌルポインタ: https://ja.wikipedia.org/wiki/%E3%83%8C%E3%83%AB%E3%83%9D%E3%82%A4%E3%83%B3%E3%82%BF
-              > 何のオブジェクトも指していないことを表す特別なポインタの値
-
-      ### nullの分類
-      - nullには二つの分類がある
-          1. 未知(unknown)
-          2. 適用不能(Not Applicable, N/A)
-
-      ### 言語別のnull
-      - null: Java, JavaScript
-      - nil: Ruby, Go, Pasca
-      - None: Python
-      - (undefined): JavaScript
-          - ref: https://developer.mozilla.org/ja/docs/Glossary/Undefined
-    NULL_FILE
-
-    TEST_UNIT_TEST_FILE_CONTENT = <<~UNIT_TEST_FILE
+    TEST_TIG_FILE_CONTENT = <<~TIG_FILE
       ---
-      tags: ["architecture", "metrics", "テスト", "単体テスト"]
+      tags: ["TUI", "Terminal", "git"]
       ---
-      ## Unit Test: 開発者向けの単体テストの手引き
-      1. これだけは開発者がやるべきテスト
-          1. 境界値テスト
-              - 入力値が0 < x <= 100なら-1, 0, 1, 99, 100, 101あたりのこと
-              - 入力値のエッジケースでもある
-          2. 状態遷移テスト
-              - 状態と遷移の二つを伴う機能の場合は、状態遷移テストが必要
-              - 状態遷移マトリックスを使用するとテストがしやすい
-          3. 組み合わせテスト
-              - 入力値が組み合わさって入力された場合など
+      ## Tig: gitの履歴などを確認できるTUI
+      ## 操作
+      - `O`: 画面を最大にする
+          - 差分画面(view-diff)で`O`を押すと画面が最大になる
 
-      2. そもそも「コードベースの単体テスト」とは
-          - 「関数の網羅率を計測しロジックの確からしさを確認するホワイトボックステスト」
-          - 具体的には次の三つをテストする
-          1. プログラムを実行した場合、システム上異常な振る舞いを行わないこと
-              (null pointerや0による徐算など)
-          2. 入力値とそれに対応する期待値を出力すること => 同値分析か？
-          3. すべての分岐が正しく処理されること(境界値テスト)
-    UNIT_TEST_FILE
+      ## Viewのスイッチ
+      `h`や`d`、`m`を押すとそれぞれに割り当てられたViewに切り替わる。詳細はview-help画面で確認すること
+    TIG_FILE
 
-    TEST_SET_THE_TABLE_FILE_CONTENT = <<~SET_THE_TABLE_FILE
+    TEST_CC_FILE_CONTENT = <<~CC_FILE
       ---
-      tags: ["テスト駆動開発", "AAA"]
+      tags: ["architecture", "metrics"]
       ---
-      ## 前準備: 第18章から
-      - テストの基本パターン: AAA(Bill Wakeによる命名)
-          1. Arrange: 準備
-          2. Act: 実行
-          3. Assert: アサート
+      ## CC: Cyclomatic Complexity: 循環的複雑度(あるいはMcCabe)
+      ### 定義: M = E - N + 2P
+          - M: 循環的複雑度
+          - E: グラフのエッジ数 => 概して条件分岐の数のこと
+          - N: グラフのノード数 => if文の条件節のところの数か？
+          - P: グラフの連結部分 => 最終的な遷移状態の数のことだったかな？
 
-      - Arrangeは重複するコードが多いが、Act, Assertは重複しない場合が多い
-          - そこで、setUpメソッドを利用して、テストごとにオブジェクトを作り直す
-          - 各テストごとは独立であるべきで、テスト間ごとに依存関係を作ってはならない
-    SET_THE_TABLE_FILE
+      ### どれくらいが良いのか
+      1. Rubocop: デフォルトが7
+      2. 高橋寿一: 20以下
+      3. 「ソフトウェアアーキテクチャの基礎」: 業界的には10以下で、筆者としては5以下を推奨
+      => 言語による部分が大きいかも？　JavaとRubyならJavaの方が高くなるかもしれない。
+    CC_FILE
 
-    TEST_CHAT_FILE_CONTENT = <<~CHAT_FILE
+    TEST_PRINCIPLES_FILE_CONTENT = <<~PRINCIPLES_FILE
+      ## Principles: プログラミングのアーキテクチャに関する原理原則
+
+      ### コメントに変数のfooなどを書き込むことについて
+      - 次の原則に反する場合が多い
+          - コメントに実装の詳細を書かない
+              - Avoid implementation details in comments.
+          - 冗長なコメントを避ける
+              - Avoid redundant comments.
+          - 自己説明的なコードを優先する
+              - Prefer self-documenting code.
+          - コメントには、「what」ではなく「why」を書く
+              - Comments should explain why, not what.
+          - コメントとコードの内容を一致させる
+              - Keep comments in sync with the code.
+    PRINCIPLES_FILE
+
+    TEST_COMPILER_MEMO_FILE_CONTENT = <<~COMPILER_MEMO_FILE
       ---
-      tags: ["English", "Messages"]
+      tags: ["コンパイラ"]
       ---
-      ## Chat: 英語でチャットするとき
-      ### 読み書きの能力を示す
-      1. It's no problem for you to write a review in English
-      2. I have a basic command of reading and writing in English.
-    CHAT_FILE
+      ##  compiler-memo: 「コンパイラ」(Aho他) についてのメモ書きや演習問題
+      Aho. p.55
+      次の文法: S -> S S + | S S * | aについて
+      a) この文法によって、記号列aa+a*がどのようにして生成されるか
+      -)
+      S
+      -> S S *
+      -> S a *
+      -> S S + a *
+      -> a a + a *
 
-    TEST_PHONETIC_FILE_CONTENT = <<~PHONETIC_FILE
+      b)
+        S --> S -----> S -> a
+           -> S -> a   S -> a
+           -> *        +
+
+      Aho. p.219
+      文法S => (S)S | eについて、例えばSを(S)Sで置き換えることを、導出するといい、S => (S)Sで表す
+      ex) S => (S)S => ((S)S)S => ((S)S)(S)S => ((S)(S)S)(S)S => (()())()
+
+      Aho. p.222
+      文脈自由文法: S => S S + | S S * | a
+      記号列: aa+a*
+
+      a) 最左導出とb) 最右導出
+      ) S => S S * => S S + S * まで導出して
+      a) => a S + S * => a a + S * => a a + a *
+
+      これは違う: b) => S S + a * => S a + a * => a a + a *
+      正解はb) S => S S * => S a * => S S + a * => S a + a * => a a + a *
+
+      左再帰
+      次のような文脈自由文法がある (p.207 - (4.1))
+      E => E + T | T
+      T => T * F | F
+      F => ( E ) | id
+      この文法は左再帰である。
+
+      左再帰を含む生成規則A => Aa | bは次のような非左再帰の生成規則によって置き換えられる。
+      a) A => Aa | b
+      b) A => bR
+         R => aR | e
+
+      これを使って(4.1)を次のように書き換える(4.14)
+      - 生成規則(Production Rule)
+      E  => T E'
+      E' => + T E' | e
+      T  => F T'
+      T' => * F T' | e
+      F => ( E ) | id
+
+      FIRST(E') = {+, e}
+      FIRST(T') = {*, e}
+      FIRST(F) = {(, id}
+      FIRST(E) = FIRST(T) = FIRST(F) = {(, id}
+      ## FIRST(E) -> FIRST(T E') -> FIRST(T)
+      ## FIRST(T) -> FIRST(F T') -> FIRST(F)
+
+      FOLLOW(E) = {), $}
+      FOLLOW(T) = FOLLOW(T') = {+, ), $}
+      FOLLOW(F) = {+, *, ), $}
+    COMPILER_MEMO_FILE
+
+    TEST_CHAPTER_3_FILE_CONTENT = <<~CHAPTER_3_FILE.freeze
       ---
-      tags: ["English", "Vocabulary", "phonetic", "keyboard"]
+      tags: ["Security", "HTTP"]
       ---
-      ## Phonetic: 発音記号とその打ち方
-      - ∫: opt + b
-          - 無声後部歯茎摩擦音(むせいこうぶ しけいまさつおん)
-          - voiceless postalveolar fricative
-      - ú: (opt + e) + u
-          - アキュートアクセント、アクサンテギュ
-    PHONETIC_FILE
+      # 第三章　Webセキュリティの基礎
+      ## HTTP
 
-    TEST_REVIEW_FILE_CONTENT = <<~REVIEW_FILE
-      ---
-      tags: ["English", "Messages"]
-      ---
-      ## Review: レビューに関するやり取り
-
-      ### レビューを見てもらうとき
-      1. Could you review my PR at your Convenience?
-      2. Could you take a look at my PR when you get a chance?
-
-      ### 再レビュー
-      1. Could you re-review my PR when you get a chance?
-      2. Could you re-review my PR and also check this when you get a chance?
-          a. これも見てほしい、のニュアンス
-
-      ### 指摘事項の修正
-      1. Updated the code based on feedback from AI.
-
-      ### PRの説明
-      1. This PR only changes the folder structure for domain/report.
-      2. This PR fixes the bug in report list table.
-    REVIEW_FILE
-
-    TEST_VOCABULARY_ABOUT_POEM_FILE_CONTENT = <<~VOCABULARY_ABOUT_POEM_FILE
-      ---
-      tags: ["English", "Vocabulary", "poem", "books"]
-      ---
-      ## Vocabulary about books: 洋書に関する英単語
-      ### Sunflower Sutra
-      - Allen Ginsberg
-      - the banks of the tincan banana dock
-          - bank: 土手、堤防、築堤、河岸、ほとり
-          - tincan: ブリキ缶、空き缶
-          - dock: 波止場、埠頭
-      - ?: a Southern Pacific locomotive
-      - ?: the box house hills
-      - a busted rusty iron pole
-          - bust: 破裂する(させる)、壊す、潰す
-          - rusty: 錆びた、錆色の
-      - bleak and blue and sad-eyed
-          - bleak: 荒涼とした
-      - gnarl: n - (木の)節、こぶ、vi - ねじる、ねじ曲げる;節ができる
-      - Frisco peaks: ユタ州のあたりにある山脈
-      - hermit: 隠者、遁世者、世捨て人;(特に初期キリスト教の)隠修士
-      - rheum /rú:m/: 粘膜の水性分泌物(涙、唾液、鼻汁など);カタル、感冒;(古)涙
-          - rheumy-eyed => 涙目
-
-      ###
-      #### Early Shôwa and war in the Pacific
-      - simmer: ぐつぐつ煮える、今にも沸騰(爆発)しようとしている、(いらいらなどが)たまる、鬱積する、くすぶる
-      - chic /∫í:k/: シック、流行
-      - euphemism: 婉曲法
-      - prostitute: n - 売春婦、vt - 売春させる
-    VOCABULARY_ABOUT_POEM_FILE
-
-    TEST_MATH_FILE_CONTENT = <<~MATH_FILE
-      ---
-      tags: ["math", "C", "floor", "ceil"]
-      ---
-      ## math: プログラミングのための数学
-      ### 床関数と天井関数
-      - 床関数(floor function)
-          - 小数点以下を切り下げする
-          - [x]などと記載される
-              - 角カッコのようで、latexだとカッコの上の方が途切れていたりする
-
-      - 天井関数(ceil function)
-          - 小数点以下を切上げする
-          - 床関数と逆で、角カッコのようで、カッコの下が途切れていたりする
-
-      #### 整数同士の天井関数(C言語)
-      - <math.h>にあるライブラリはdouble型が戻り値となるため、簡単なものならこちらを使う
-      ```c
-      // aをbで割った結果を切り上げる(a, b > 0)
-      int ceil_dev(int a, int b) {
-          return (a + b - 1) / b;
-      }
+      ### リクエストメッセージ
       ```
-    MATH_FILE
+      ## 一行目はリクエストラインと呼ばれる
+      ### メソッド URL プロトコルバージョン
+      GET http://example.jp/31/31-001.php HTTP/1.1
+      ## 二行目以降はヘッダと呼ばれる
+      host: example.jp
+      User-Agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:129.0) Gecko/20100101 Firefox/129.0
+      Referer: https://example.jp/31/
+      ```
 
-    TEST_KOTOBA_FILE_CONTENT = <<~KOTOBA_FILE
+      ### レスポンスメッセージ
+      ```
+      ## ステータスライン
+      ### プロトコルバージョン ステータスコード テキストフレーズ
+      HTTP/1.1 200 OK
+      ## ヘッダ
+      ### 空行が現れるまでヘッダが続く
+      Date: Thu, 29 Aug 2024 20:10:30 GMT
+      ...
+      ## 空行
+
+      ## ボディ
+      <body>
+      5:10</body>
+      ```
+
+      ### POSTメソッドのリクエストメッセージ
+      ```
+      ## リクエストメッセージの抜粋
+      POST http://example.jp/31/31-003.php HTTP/1.1
+      Referer: https://example.jp/31/31-002.php
+      Content-Type: application/x-www-form-urlencoded
+      Content-Length: 63
+      host: example.jp
+      ## 空行
+
+      ## ボディ
+      name=%E6%A9%8B%E6%9C%AC&mail=aaa%40example.com&gender=%E7%94%B7
+      ```
+
+
+      ### hiddenパラメータのメリット
+      - hiddenは利用者自身からは書き換えできるが、情報漏洩や第三者からの書き換えに関しては堅牢
+      #{'    '}
+
+      ### ステートレスなHTTP認証
+      - HTTPには認証機能がサポートされている。これをHTTP認証と呼ぶ。
+      - 実装方式により、Basic認証やNTLM認証、Digest認証などがある。
+      - HTTPがステートレスなプロトコルであることから、HTTP認証もステートレスである。
+
+      ### Basic認証
+      - リクエストメッセージにAuthorizationヘッダを付与する。次の形式である。
+          - 一度認証に成功すると、ブラウザが自動的にAuthorizationヘッダを付与する。
+          - そのため、見かけ上は認証状態が保たれているように見えるが、実際にはリクエスト毎にIDとパスワードが送出されており、認証状態は保持されていない。
+          - このようにBasic認証はステートレスなので、ログアウトという概念もない。
+      ```
+      Authorization: Basic encode(<username>:<password>)
+      ```
+
+
+      ## クッキーとセッション管理
+      - HTTPはステートレスであるため、サーバー側では状態を保持しない。
+      - しかし、アプリケーションでは状態を保持したい要求がある。このようにアプリケーションの状態を覚えておくことをセッション管理という。
+      - このセッション管理をHTTPで実現するために、クッキーという仕組みが導入されている。
+
+      ### サンプルアプリケーションの例
+      - 最初のログイン画面を表示させると次のレスポンスが返ってくる。
+      ```
+      HTTP/1.1 200 OK
+      Content-Length: 279
+      Content-Type: text/html; charset=UTF-8
+      ## Webサーバーからブラウザに対してクッキー値を覚えるよう命令
+      Set-Cookie: PHPSESSID=8cc8e8cd9d99b775b22864e9b3650fc4
+      ```
+
+      - ログイン画面の「ログイン」ボタンをクリックすると、次のリクエストがブラウザからサーバーに送信される。
+      ```
+      POST http://example.jp/31/31-021.php HTTP/1.1
+      host: example.jp
+      Content-Type: application/x-www-form-urlencoded
+      Content-Length: 22
+      Referer: https://example.jp/31/31-020.php
+      ## 同じサイト(example.jp)にリクエストを送信する際は、覚えたクッキー値を送信する。
+      ## 有効期限が設定されていないクッキーは、ブラウザを終了させるまで有効。
+      Cookie: PHPSESSID=8cc8e8cd9d99b775b22864e9b3650fc4
+      ```
+
+      ### セッションIDに求められる要件
+      1. 第三者がセッションIDを推測できないこと
+          - 開発ツールの提供するセッション管理機構を利用すること
+      #{'    '}
+      2. 第三者からセッションIDを強制されないこと
+          - 認証後にセッションIDを変更すること
+      #{'    '}
+      3. 第三者にセッションIDが漏洩しないこと
+          - クッキーのDomain属性は原則として設定しない
+          - クッキーのHttpOnly属性は基本的に設定する
+
+      ## 受動的攻撃と同一オリジンポリシー
+
+      ### 受動的攻撃
+      - Webサイトの利用者に罠を仕掛けるなどの攻撃手法。
+          - ブラウザとWebサイトのそれぞれで対策を行う必要がある。
+
+      ### ブラウザのセキュリティ機能 - サンドボックスという考え方
+      - JavaScriptのサンドボックス
+          - ローカルファイルへのアクセス禁止
+          - プリンタなどの資源の利用禁止 (画面表示は可能)
+          - ネットワークアクセスの制限 (同一オリジンポリシー)
+      - 異なるホストのJavaScriptからのアクセスは拒否される。
+      #{'    '}
+      #### 同一オリジンである条件
+      - URLのホストが一致している
+      - スキーム(プロトコル)が一致している
+      - ポート番号が一致している
+
+      ### JavaScript以外のクロスドメインアクセス
+      - frame要素とiframe要素
+          - iframe(frame)要素はクロスドメインのアクセスができる。
+      #{'    '}
+      - img要素
+          - img要素のsrc属性はクロスドメインの指定が可能。
+      #{'    '}
+      - script要素
+          - script要素にsrc属性を指定すると他のサイトからJavaScriptを読み込むことができる。
+      #{'    '}
+      - CSS
+          - CSSはクロスドメインでの読み込みができる。
+      #{'    '}
+      - form属性のaction要素
+          - form属性のaction要素もクロスドメインの指定ができる。また、formの送信はJavaScriptから常に操作できる。これを悪用した攻撃手法がクロスサイト・リクエストフォージェリ(CSRF)
+      #{'    '}
+
+      ## CORS(Cross-Origin Resource Sharing)
+      - 同一オリジンポリシーの制限を超えて、サイト間でデータのやり取りをするための仕様。
+      - シンプルなリクエストの場合は、次のHTTPレスポンスヘッダを付与して送信する。
+
+      ```
+      Access-Control-Allow-Origin: http://example.jp
+      ```
+      - シンプルでないリクエストの場合、ブラウザはプリフライトリクエストというHTTPリクエストを送信する。
+      - クッキーなどの認証用のヘッダを伴うクロスオリジンリクエストは、次の両方を満たす必要がある。
+          - XMLHttpRequestオブジェクトのwithCredentialsプロパティをtrueにする
+          - レスポンスヘッダとしてAccess-Control-Allow-Credentials: trueを返す
+    CHAPTER_3_FILE
+
+    TEST_COMMIT_MESSAGES_FILE_CONTENT = <<~COMMIT_MESSAGES_FILE
+      ---
+      tags: ["English", "Messages", "git"]
+      ---
+      ## Commit messages: コミットメッセージ向け
+      ### エラーの解消
+      - Suppressed unused-export warnings
+
+      ### 定数と型を集約化
+      - Consolidate constants and types for the report domain
+
+      ### hooksから純粋関数を切り分け
+      - Extract pure utility functions from hooks
+
+      ## コミットメッセージ例文集
+      - URL: https://gist.github.com/mono0926/e6ffd032c384ee4c1cef5a2aa4f778d7
+
+      ### 追加: Add
+      - メソッドや機能、ファイルやオプションを追加したときに使う
+      - "Add ~ to/for ~"の形式が多い
+      #### 例
+      - Add Throws flag and ThrowsLoc to AbstractFunctionDecl
+      - Add build script
+      - Add a typealias to avoid a build ordering dependency between projects
+      - Add a helper method mayHaveOpenedArchetypeOperands to SILInstruction
+
+      ### 切り替え: Use ~ instead of ~
+      - 何かを別のものに切り替えた場合は"Use ~ instead of ~"を使うことが多いようだ
+      - また、"Change ~ to ~"も使う
+      #### 例
+      - Use arrays instead of while loops
+      - Use weak pointer instead of manual bookkeeping
+      - Change all uses of 'CInt' to 'Int32' in the SDK overlay
+      - Change Integer#year to return a Fixnum instead of a Float to improve consistency
+
+      ### 対応/制限解除/可能
+      - Add support for/Make it possible to/Allowを使う
+      #### 例
+      - Add support for closure contexts to readMetadataFromInstance()
+          - 該当の関数がクロージャのコンテキストを取り扱えるようにした
+      - Add support for activating and deactivating package-specific keymaps
+      - Add support for launching HTML files directly
+      - Make it possible to call `reflect` multiple times
+      - Make it possible to set a data type for variables that come out of constants
+          - 定数の結果から出てくる変数に型を適用した
+      - Allow pane to be shrunk independently of its contents' width
+          - ペインをコンテンツ幅と独立して縮小できるようにした
+
+      ### 使用: Use
+      - Useを使う。前置詞/接続詞としてfor, in, ifなどを使う
+      #### 例
+      - Use const for util require
+      - Use unique text editor title in window and tab titles
+      - Use an empty object if metadata is ~null
+      - Use target_link_libraries for fat executable dependencies
+
+      ### 改良
+      - Make O CかImproveを使う
+      #### 例
+      - Make the clone function more generic
+      - Make IO faster for v8 compile cache
+      - Make model constructor argument to addViewProvider optional
+      - Make Browser::Quit more robust
+      - Make Menu.getApplicationMenu() public
+      - Improve incompatible native module error message
+      - Improve readability of multi-line command
+      - Improve folds behavior when duplicating lines
+      - Improve deprecated message on webPreferences options
+
+      ### 制御/制限/制約
+      - Don't ~かAvoidを使う。Don't use ~ が多い
+      #### 例
+      - Don't bail reading a metadata instance if swift_isaMask isn't available
+      - Don't exit until the parent asks for an instance
+      - Don't use MatchesExtension for matching filters
+      - Don't use ES6 class for AutoUpdater windows class
+      - Avoid "distinct" if a subquery has already materialized
+      - Avoid infinite recursion when bad values are passed to tz aware fields
+
+      ### Emit
+      - データの出力や生成など。
+      #### 例
+      - Emit field metadata for @objc classes
+      - Emit reflection info for protocols
+
+      ### テストの追加: Assert
+      - Add assert/assertions/asserts forを使う
+      #### 例
+      - Add assert for role with app name in label
+      - Add assertions for no available bookmark
+      - Add asserts for properties
+      - Add assert statement for debugging
+
+      ### 除去: 不要コード・ロジック・オブジェクト
+      - Removeを使う
+      - * trailing: 末尾(の)
+      #### 例
+      - Remove some dead code
+      - Remove unused variables
+      - Remove unnecessary line feeds
+      - Remove trailing whitespace
+      - Remove debug statement
+      - Remove redundant mapType{Into,OutOf}Context() calls
+
+      ### 移動: コードの移動
+      - Moveを使う
+      #### 例
+      - Move function signature analysis to a Util
+      - Move markInvalidGenericSignature() to a method on TypeChecker
+
+      ### リネーム: 名前の修正
+      - "Rename ~ to ~"とする
+      #### 例
+      - Rename environment -> environmentHelpers
+      - Rename watchProjectPath to watchProjectPaths
+      - Rename generic arguments
+      - fullVersion -> writeFullVersion
+
+      ### 微修正・タイポの修正
+      - Fixを使う。その他、Add missing名詞、なども使う。
+      #### 例
+      - Fix typos
+      - Fix a typo
+      - Fix a test
+      - Fix typo in DevTools Extensions tutorial
+      - Fix includes order
+      - Fix wrong markdown
+      - Add missing return
+      - Add missing period in comment
+
+      ### バグ・動作の修正
+      WIP
+    COMMIT_MESSAGES_FILE
+
+    TEST_PROMPT_AI_FILE_CONTENT = <<~PROMPT_AI_FILE
+      ---
+      tags: ["English", "AI prompt"]
+      ---
+      ## Prompt AI: AIとの対話用
+      ### 修正依頼
+          - エラーがあれば直してほしい
+      1. Please fix any errors. -> 少し丁寧
+      2. Fix any errors if found. -> 自然
+
+      ### 出力して欲しい・AIが読みやすい形で
+          - AIが読みやすいようにpbcopyに渡して
+      - Please pipe the output to pbcopy in an AI-readable format.
+    PROMPT_AI_FILE
+
+    TEST_VOCABULARY_ABOUT_COMPUTER_FILE_CONTENT = <<~VOCABULARY_ABOUT_COMPUTER_FILE
+      ---
+      tags: ["English", "Vocabulary"]
+      ---
+      ## Vocabulary about computer: 計算機科学に関する英単語
+      - Instance: 例、実例
+          - プログラミングだと具体的なオブジェクトのことをいう
+
+      - 認証と認可
+          - Authentication: 認証
+              - 利用者が本人であることを確認すること
+          - Authorization: 認可
+              - 認証された利用者に権限を与えること
+
+
+      ### 用語集
+      - WikipediaのGlossary of computer science
+          - https://en.wikipedia.org/wiki/Glossary_of_computer_science
+    VOCABULARY_ABOUT_COMPUTER_FILE
+
+    TEST_VOCABULARY_FILE_CONTENT = <<~VOCABULARY_FILE
+      ---
+      tags: ["English", "Vocabulary"]
+      ---
+      ## Vocabulary: 英単語帳
+      - opaque: 不透明な, not able to be seen through
+    VOCABULARY_FILE
+
+    TEST_PAREN_FILE_CONTENT = <<~PAREN_FILE
+      ---
+      tags: ["paren", "parentheses", "brackets", "braces", "chevrons"]
+      ---
+      ## カッコ: カッコの種類とその読み方について
+      - * 以下、主にウィキペディアから参照: https://ja.wikipedia.org/wiki/%E6%8B%AC%E5%BC%A7
+
+      ### プログラミングで使用するカッコ
+      1. 丸括弧: ()
+          - パーレン
+          - parentheses(米) <= * 単数系だとparenthesis
+              - brackets, round brackets(英)
+
+      2. 角括弧(カクカッコ):[]
+          - 配列やリストのイメージが強い
+          - square brackets, brackets(英)
+
+      3. 波括弧(ナミカッコ): {}
+          - オブジェクトや連想リストのイメージがある
+          - braces, curly braces, curly brackets(英)
+
+      4. 山括弧(ヤマカッコ): <>
+          - ASCIIの不等号で代用してキーボードから打鍵している
+              - Unicode: U+003C, U+003E
+                  - 本来の山括弧は、〈〉である。
+                  - Unicode: U+3008, U+3009
+          - 括るのに使うというより、方向を示すために使う場合が多い印象
+          - その他、HTMLのタグなど
+          - angle brackets, chevrons
+
+      ### その他のカッコ
+      1. 鉤括弧:「」
+          - 日本語でしか見たことがないな......。
+
+      2. 隅付き括弧(スミツキカッコ): 【】
+          - こちらも日本語だけでしか見たことがない
+
+      3. ギュメ: «»
+          - フランス語でしか見たことがない
+    PAREN_FILE
+
+    TEST_RUIGO_FILE_CONTENT = <<~RUIGO_FILE
       ---
       tags: ["日本語"]
       ---
-      ## 言葉: 辞書で調べた言葉の意味など
-      ### 新明解辞書
-      - サイケデリック
-       [psychedelic -> 麻薬を飲んだ時の幻覚を伴う恍惚状態]
-          色彩や音が、はなやかでくらくらするような感じがする様子だ
-
-      - プラトニック
-       [Platonic -> プラトンが説いたような、の意味]
-          純粋に精神的な様子だ。特に恋愛において、肉体的関係を伴わず純粋に相手を思う様子だ。
-          - プラトニックラブ
-              純粋に精神的な恋愛
-    KOTOBA_FILE
-
-    TEST_YOMIKATA_FILE_CONTENT = <<~YOMIKATA_FILE
-      ---
-      tags: ["日本語"]
-      ---
-      ## 読み方: 読み方に迷ったり分からなかったりする漢字のメモ帳
-      ### 不明だったもの
-      - 稚い　いとけない
-      - 紫衣　しえ
-      - 明珠　めいしゅ
-      - 曳光弾　えいこうだん
-
-      ### 迷う地名
-      - 幡ヶ谷: はたがや
-          - 保土ケ谷: ほどがや
-          - 鳩ヶ谷: はとがや
-    YOMIKATA_FILE
+      ## 類義: ある言葉について、その言葉と近い意味を持つ言葉のメモ帳
+      - 儚い
+          - 空しい
+    RUIGO_FILE
 
     TEST_MOCK_DATA_SEED = [
       {
@@ -2603,6 +2832,15 @@ module Memo
       },
       {
         target_dir: '/Users/hy/repo/memorandum/memo/',
+        absolute_path: '/Users/hy/repo/memorandum/memo/lang/java/setup.md',
+        parent_directory: '/Users/hy/repo/memorandum/memo/lang/java/',
+        relative_path: 'lang/java/',
+        filename: 'setup',
+        file_content: TEST_SETUP_FILE_CONTENT,
+        tags: %w[Java Setup]
+      },
+      {
+        target_dir: '/Users/hy/repo/memorandum/memo/',
         absolute_path: '/Users/hy/repo/memorandum/memo/lang/javascript/console.md',
         parent_directory: '/Users/hy/repo/memorandum/memo/lang/javascript/',
         relative_path: 'lang/javascript/',
@@ -2711,6 +2949,15 @@ module Memo
       },
       {
         target_dir: '/Users/hy/repo/memorandum/memo/',
+        absolute_path: '/Users/hy/repo/memorandum/memo/lang/ruby/ruby.md',
+        parent_directory: '/Users/hy/repo/memorandum/memo/lang/ruby/',
+        relative_path: 'lang/ruby/',
+        filename: 'ruby',
+        file_content: TEST_RUBY_FILE_CONTENT,
+        tags: %w[Ruby CLI documentation]
+      },
+      {
+        target_dir: '/Users/hy/repo/memorandum/memo/',
         absolute_path: '/Users/hy/repo/memorandum/memo/lang/ruby/string.md',
         parent_directory: '/Users/hy/repo/memorandum/memo/lang/ruby/',
         relative_path: 'lang/ruby/',
@@ -2792,12 +3039,21 @@ module Memo
       },
       {
         target_dir: '/Users/hy/repo/memorandum/memo/',
-        absolute_path: '/Users/hy/repo/memorandum/memo/neovim/script.md',
+        absolute_path: '/Users/hy/repo/memorandum/memo/neovim/registers.md',
         parent_directory: '/Users/hy/repo/memorandum/memo/neovim/',
         relative_path: 'neovim/',
-        filename: 'script',
-        file_content: TEST_SCRIPT_FILE_CONTENT,
-        tags: ['neovim']
+        filename: 'registers',
+        file_content: TEST_REGISTERS_FILE_CONTENT,
+        tags: %w[neovim register WIP]
+      },
+      {
+        target_dir: '/Users/hy/repo/memorandum/memo/',
+        absolute_path: '/Users/hy/repo/memorandum/memo/neovim/setting/lsp.md',
+        parent_directory: '/Users/hy/repo/memorandum/memo/neovim/setting/',
+        relative_path: 'neovim/setting/',
+        filename: 'lsp',
+        file_content: TEST_LSP_FILE_CONTENT,
+        tags: %w[neovim 設定]
       },
       {
         target_dir: '/Users/hy/repo/memorandum/memo/',
@@ -2900,119 +3156,119 @@ module Memo
       },
       {
         target_dir: '/Users/hy/repo/memorandum/memo/',
-        absolute_path: '/Users/hy/repo/memorandum/memo/tui/emacs.md',
-        parent_directory: '/Users/hy/repo/memorandum/memo/tui/',
-        relative_path: 'tui/',
-        filename: 'emacs',
-        file_content: TEST_EMACS_FILE_CONTENT,
-        tags: %w[TUI Tips]
+        absolute_path: '/Users/hy/repo/memorandum/memo/test-double.md',
+        parent_directory: '/Users/hy/repo/memorandum/memo/',
+        relative_path: './',
+        filename: 'test-double',
+        file_content: TEST_TEST_DOUBLE_FILE_CONTENT,
+        tags: %w[Test glossary]
       },
       {
         target_dir: '/Users/hy/repo/memorandum/memo/',
-        absolute_path: '/Users/hy/repo/memorandum/memo/tui/lazygit.md',
+        absolute_path: '/Users/hy/repo/memorandum/memo/tui/ghostty.md',
         parent_directory: '/Users/hy/repo/memorandum/memo/tui/',
         relative_path: 'tui/',
-        filename: 'lazygit',
-        file_content: TEST_LAZYGIT_FILE_CONTENT,
-        tags: %w[TUI Terminal git]
-      },
-      {
-        target_dir: '/Users/hy/repo/memorandum/memo/',
-        absolute_path: '/Users/hy/repo/memorandum/memo/tui/tmux.md',
-        parent_directory: '/Users/hy/repo/memorandum/memo/tui/',
-        relative_path: 'tui/',
-        filename: 'tmux',
-        file_content: TEST_TMUX_FILE_CONTENT,
+        filename: 'ghostty',
+        file_content: TEST_GHOSTTY_FILE_CONTENT,
         tags: %w[TUI Terminal]
       },
       {
+        target_dir: '/Users/hy/repo/memorandum/memo/',
+        absolute_path: '/Users/hy/repo/memorandum/memo/tui/tig.md',
+        parent_directory: '/Users/hy/repo/memorandum/memo/tui/',
+        relative_path: 'tui/',
+        filename: 'tig',
+        file_content: TEST_TIG_FILE_CONTENT,
+        tags: %w[TUI Terminal git]
+      },
+      {
         target_dir: '/Users/hy/repo/private-memo/memo/',
-        absolute_path: '/Users/hy/repo/private-memo/memo/architecture/null.md',
+        absolute_path: '/Users/hy/repo/private-memo/memo/architecture/cc.md',
         parent_directory: '/Users/hy/repo/private-memo/memo/architecture/',
         relative_path: 'architecture/',
-        filename: 'null',
-        file_content: TEST_NULL_FILE_CONTENT,
+        filename: 'cc',
+        file_content: TEST_CC_FILE_CONTENT,
+        tags: %w[architecture metrics]
+      },
+      {
+        target_dir: '/Users/hy/repo/private-memo/memo/',
+        absolute_path: '/Users/hy/repo/private-memo/memo/architecture/principles.md',
+        parent_directory: '/Users/hy/repo/private-memo/memo/architecture/',
+        relative_path: 'architecture/',
+        filename: 'principles',
+        file_content: TEST_PRINCIPLES_FILE_CONTENT,
         tags: []
       },
       {
         target_dir: '/Users/hy/repo/private-memo/memo/',
-        absolute_path: '/Users/hy/repo/private-memo/memo/architecture/unit-test.md',
-        parent_directory: '/Users/hy/repo/private-memo/memo/architecture/',
-        relative_path: 'architecture/',
-        filename: 'unit-test',
-        file_content: TEST_UNIT_TEST_FILE_CONTENT,
-        tags: %w[architecture metrics テスト 単体テスト]
+        absolute_path: '/Users/hy/repo/private-memo/memo/books/compiler/compiler-memo.md',
+        parent_directory: '/Users/hy/repo/private-memo/memo/books/compiler/',
+        relative_path: 'books/compiler/',
+        filename: 'compiler-memo',
+        file_content: TEST_COMPILER_MEMO_FILE_CONTENT,
+        tags: ['コンパイラ']
       },
       {
         target_dir: '/Users/hy/repo/private-memo/memo/',
-        absolute_path: '/Users/hy/repo/private-memo/memo/books/tdd/set-the-table.md',
-        parent_directory: '/Users/hy/repo/private-memo/memo/books/tdd/',
-        relative_path: 'books/tdd/',
-        filename: 'set-the-table',
-        file_content: TEST_SET_THE_TABLE_FILE_CONTENT,
-        tags: %w[テスト駆動開発 AAA]
+        absolute_path: '/Users/hy/repo/private-memo/memo/books/was-book/chapter-3.md',
+        parent_directory: '/Users/hy/repo/private-memo/memo/books/was-book/',
+        relative_path: 'books/was-book/',
+        filename: 'chapter-3',
+        file_content: TEST_CHAPTER_3_FILE_CONTENT,
+        tags: %w[Security HTTP]
       },
       {
         target_dir: '/Users/hy/repo/private-memo/memo/',
-        absolute_path: '/Users/hy/repo/private-memo/memo/english/chat.md',
+        absolute_path: '/Users/hy/repo/private-memo/memo/english/commit-messages.md',
         parent_directory: '/Users/hy/repo/private-memo/memo/english/',
         relative_path: 'english/',
-        filename: 'chat',
-        file_content: TEST_CHAT_FILE_CONTENT,
-        tags: %w[English Messages]
+        filename: 'commit-messages',
+        file_content: TEST_COMMIT_MESSAGES_FILE_CONTENT,
+        tags: %w[English Messages git]
       },
       {
         target_dir: '/Users/hy/repo/private-memo/memo/',
-        absolute_path: '/Users/hy/repo/private-memo/memo/english/phonetic.md',
+        absolute_path: '/Users/hy/repo/private-memo/memo/english/prompt-ai.md',
         parent_directory: '/Users/hy/repo/private-memo/memo/english/',
         relative_path: 'english/',
-        filename: 'phonetic',
-        file_content: TEST_PHONETIC_FILE_CONTENT,
-        tags: %w[English Vocabulary phonetic keyboard]
+        filename: 'prompt-ai',
+        file_content: TEST_PROMPT_AI_FILE_CONTENT,
+        tags: ['English', 'AI prompt']
       },
       {
         target_dir: '/Users/hy/repo/private-memo/memo/',
-        absolute_path: '/Users/hy/repo/private-memo/memo/english/review.md',
+        absolute_path: '/Users/hy/repo/private-memo/memo/english/vocabulary-about-computer.md',
         parent_directory: '/Users/hy/repo/private-memo/memo/english/',
         relative_path: 'english/',
-        filename: 'review',
-        file_content: TEST_REVIEW_FILE_CONTENT,
-        tags: %w[English Messages]
+        filename: 'vocabulary-about-computer',
+        file_content: TEST_VOCABULARY_ABOUT_COMPUTER_FILE_CONTENT,
+        tags: %w[English Vocabulary]
       },
       {
         target_dir: '/Users/hy/repo/private-memo/memo/',
-        absolute_path: '/Users/hy/repo/private-memo/memo/english/vocabulary-about-poem.md',
+        absolute_path: '/Users/hy/repo/private-memo/memo/english/vocabulary.md',
         parent_directory: '/Users/hy/repo/private-memo/memo/english/',
         relative_path: 'english/',
-        filename: 'vocabulary-about-poem',
-        file_content: TEST_VOCABULARY_ABOUT_POEM_FILE_CONTENT,
-        tags: %w[English Vocabulary poem books]
+        filename: 'vocabulary',
+        file_content: TEST_VOCABULARY_FILE_CONTENT,
+        tags: %w[English Vocabulary]
       },
       {
         target_dir: '/Users/hy/repo/private-memo/memo/',
-        absolute_path: '/Users/hy/repo/private-memo/memo/etc/math.md',
+        absolute_path: '/Users/hy/repo/private-memo/memo/etc/paren.md',
         parent_directory: '/Users/hy/repo/private-memo/memo/etc/',
         relative_path: 'etc/',
-        filename: 'math',
-        file_content: TEST_MATH_FILE_CONTENT,
-        tags: %w[math C floor ceil]
+        filename: 'paren',
+        file_content: TEST_PAREN_FILE_CONTENT,
+        tags: %w[paren parentheses brackets braces chevrons]
       },
       {
         target_dir: '/Users/hy/repo/private-memo/memo/',
-        absolute_path: '/Users/hy/repo/private-memo/memo/japanese/kotoba.md',
+        absolute_path: '/Users/hy/repo/private-memo/memo/japanese/ruigo.md',
         parent_directory: '/Users/hy/repo/private-memo/memo/japanese/',
         relative_path: 'japanese/',
-        filename: 'kotoba',
-        file_content: TEST_KOTOBA_FILE_CONTENT,
-        tags: ['日本語']
-      },
-      {
-        target_dir: '/Users/hy/repo/private-memo/memo/',
-        absolute_path: '/Users/hy/repo/private-memo/memo/japanese/yomikata.md',
-        parent_directory: '/Users/hy/repo/private-memo/memo/japanese/',
-        relative_path: 'japanese/',
-        filename: 'yomikata',
-        file_content: TEST_YOMIKATA_FILE_CONTENT,
+        filename: 'ruigo',
+        file_content: TEST_RUIGO_FILE_CONTENT,
         tags: ['日本語']
       }
     ].freeze
