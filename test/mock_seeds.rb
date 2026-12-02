@@ -565,6 +565,9 @@ module Memo
     ZOXIDE_FILE
 
     TEST_SQL_FILE_CONTENT = <<~SQL_FILE
+      ---
+      tags: ["DB", "SQL"]
+      ---
       ## SQL: データベースを操作するための言語
       ### 例
       ```sql
@@ -576,1003 +579,1119 @@ module Memo
       - FROM, WHERE, GROUP BY, HAVING, SELECT, (ORDER BY)
     SQL_FILE
 
-    TEST_APPLY_FILE_CONTENT = <<~APPLY_FILE
+    TEST_TIMEZONE_FILE_CONTENT = <<~TIMEZONE_FILE
       ---
-      tags: ["CLI", "git", "Email", "Patching"]
+      tags: ["DB", "SQL", "CLI", "SQLite3", "Timezone"]
       ---
-      - パッチファイルを適用する
-      ```bash
-      git apply <filename>
-
-      # 例
-      git apply patch.diff
+      # Timezone: SQLite3におけるタイムゾーンの扱い
+      - 日付型がないそう
+      - UTCからローカルの時間に変換する場合は次のコマンドを使用する
+      ```sql
+      SELECT DATETIME('now', 'localtime')
       ```
+    TIMEZONE_FILE
 
-      - patchコマンドでも差分を取り込めるらしい
-    APPLY_FILE
-
-    TEST_COMMIT_FILE_CONTENT = <<~COMMIT_FILE
-      ---
-      tags: ["CLI", "git", "Basic Snapshotting"]
-      ---
-      ## commit: コードの変更をコミットする
-
-      ## 例
-      ```bash
-      ## --amendを使うと、ステージ済みの変更を直前のコミットに統合できる
-      git commit --amend
-
-      ## メッセージの変更が不要な場合
-      git commit --amend --no-edit
-      ```
-    COMMIT_FILE
-
-    TEST_CONFLICT_FILE_CONTENT = <<~CONFLICT_FILE
-      ---
-      tags: ["CLI", "git", "Conflict"]
-      ---
-      - fix conflict
-      ```bash
-      $ vimdiff  # alias vimdiff="git mergetool -t vimdiff"
-      ```
-
-      - マージしてきた方のブランチにコードを合わせる場合
-      ```bash
-      # マージしてきた方のブランチを採用する
-      # 注意: file に. を指定すると、マージしてきた方のブランチを全て採用してしまう。
-      # file は個別に指定すること
-      git restore --theirs <file>
-
-      # または、次のコマンドで取り込む
-      # --staged と --worktree の両方を指定してgit add <file> と同様の動作をする
-      git restore --source=MERGE_HEAD --staged --worktree <file>
-
-      # 現在のブランチ(HEAD)の方を採用する
-      git restore --ours <file>
-      ```
-
-      - 特殊なHEADリファレンス
-          - `HEAD`: 現在チェックアウトしているコミット
-          - `MERGE_HEAD`: マージ中の相手ブランチの先頭コミット
-          - `ORIG_HEAD`: merge/rebase/reset実行前のHEADの位置
-          - `FETCH_HEAD`	直前のgit fetchで取得したリモートの先頭
-          - `CHERRY_PICK_HEAD`: cherry-pick中の対象コミット
-          - `REBASE_HEAD`: rebase中に現在適用しているコミット
-
-      - コンフリクトマーカーの見方
-      ```diff
-      <<<<<<< HEAD
-      現在のブランチの内容（ours / stage 2）
-      ||||||| abc1234  ← diff3 スタイルの場合のみ表示
-      共通祖先の内容（base / stage 1）
-      =======
-      マージしてくるブランチの内容（theirs / stage 3）
-      >>>>>>> feature-branch
-      ```
-
-      - diff3スタイルを有効にする
-      ```bash
-      git config --global merge.conflictstyle diff3
-      ```
-    CONFLICT_FILE
-
-    TEST_GIT_TAG_FILE_CONTENT = <<~GIT_TAG_FILE
-      ---
-      tags: ["CLI", "tag"]
-      ---
-      ## git tag: コミットにタグ付けする
-
-      ### 例: タグの履歴を追って、そのコミットに一時的に切り替える場合
-      ```bash
-      # tagの一覧を表示する
-      git tag
-
-      # 特定のタグの詳細を確認する
-      git show <tag-name>
-
-      # そのタグのコミットを元に、そのコミットに一時的に切り替える
-      git switch --detach <commit-hash>
-
-      # 最後に、元のブランチに戻るには
-      git switch -
-      ```
-    GIT_TAG_FILE
-
-    TEST_GITIGNORE_FILE_CONTENT = <<~GITIGNORE_FILE
-      ---
-      tags: ["git", "Git Guides", "Setting"]
-      ---
-      - .gitignore
-      ## ローカル環境だけでgitignoreを設定するには
-      .git/info/excludeに該当のファイル・フォルダ名を書けばいい
-    GITIGNORE_FILE
-
-    TEST_MERGE_FILE_CONTENT = <<~MERGE_FILE
+    TEST_BRANCH_FILE_CONTENT = <<~BRANCH_FILE
       ---
       tags: ["CLI", "git", "Branching and Merging"]
       ---
-      ## git merge
+      - branch: ブランチの作成など
       ```bash
-      # git squashしてマージ
-      git merge --squash origin/feature/foo
+      # 基本: ブランチの作成
+      git branch <branch>
 
-      # コンフリクトの事前確認
-      git merge --no-commit --no-ff feature/foo
+      # 特定のコミット・ブランチから新しいブランチを作成するが、そのブランチには切り替えない場合
+      git branch <branch> <commit>
+
+      # ブランチを新規作成して、そのブランチに切り替えるならgit switchが使える
+      git switch -c <branch>
       ```
-    MERGE_FILE
+    BRANCH_FILE
 
-    TEST_PULL_FILE_CONTENT = <<~PULL_FILE
+    TEST_CONFIG_FILE_CONTENT = <<~CONFIG_FILE
       ---
-      tags: ["CLI", "git", "Sharing and Updating Projects"]
+      tags: ["CLI", "git", "Setting"]
       ---
-      ## pull: リモートからブランチを取得し、ローカルのブランチとマージする
-
-      ### ローカルとリモートの履歴が分岐していた場合のwaringについて
-      1. pull.ff only: fast-forwardできる場合だけpull。分岐していたらエラー
-      2. pull.rebase true: ローカルのコミットをリモートブランチの先頭に載せる
-      3. pull.rebase false: マージコミットを作成して統合する
-
-      #### 設定方法
+      - gitのアカウント情報などの確認
       ```bash
-      # 1.の場合
-      git config --global pull.ff only
-
-      # 2.の場合
-      git config --global pull.rebase true
+      git config -l
       ```
-    PULL_FILE
 
-    TEST_REBASE_FILE_CONTENT = <<~REBASE_FILE
-      ---
-      tags: ["CLI", "git", "Patching"]
-      ---
-      ## rebase: Reapply commits on top of another base tip
-
-      ## 例
+      - ローカルのgitアカウント作成
       ```bash
-      ## 対話的にリベースする場合
-      ### 例: 直前の二つのコミットをsquashしたい場合
-      ### 直前の二つのコミットHEAD~2を指定して、リベース用のエディタを開く
-      git rebase -i HEAD~2
-      ## -> 二番目のコミットのpickをs(squash)に変更して保存する。
+      git config --local user.name "<username>"
+      git config --local user.email "<email>"
       ```
-    REBASE_FILE
-
-    TEST_RESTORE_FILE_CONTENT = <<~RESTORE_FILE
-      ---
-      tags: ["CLI", "git", "Basic Snapshotting"]
-      ---
-      - `git restore`: ファイルの復元
 
       ```bash
-      # staged ではないファイルを元に戻す
-      git restore <filename>
+      # テキストエディタをneovimにする
+      git config --global core.editor 'nvim'
 
-      # staged のファイルを not staged に戻す
-      git restore --staged <filename>
+      # テキストエディタをVimにする
+      git config --global core.editor 'vim -c "set fenc=utf-8"'
       ```
-    RESTORE_FILE
+    CONFIG_FILE
 
-    TEST_SWITCH_FILE_CONTENT = <<~SWITCH_FILE
+    TEST_DIFF_FILE_CONTENT = <<~DIFF_FILE
+      ---
+      tags: ["CLI", "git", "Basic Snapshotting", "Comparison Version", "Patching"]
+      ---
+      ## git diff: 差分を取る
+      - 例
+      ```bash
+      # stagedしたファイルのdiff
+      git diff --cached
+
+      # ファイル名だけ取得
+      git diff --name-only
+
+      # git diff を標準出力に書き出す
+      git --no-pager diff
+
+      # なお、`--no-pager`は`git`コマンド全体で使える。
+      git --no-pager <subcommand> <options>
+
+      # 直前のコミットとdiffをとる
+      # patchファイルを作成するときなどに使う
+      git diff HEAD^ HEAD
+
+      # patchファイルを作成
+      git diff HEAD^ HEAD > patch.diff
+      ```
+    DIFF_FILE
+
+    TEST_GIT_FILE_CONTENT = <<~GIT_FILE
+      ---
+      tags: ["CLI", "git", "documentation"]
+      ---
+      - git
+      ## ドキュメント
+      https://git-scm.com/about
+          - git用のTUIなどの一覧が載っている
+    GIT_FILE
+
+    TEST_LOG_FILE_CONTENT = <<~LOG_FILE
+      ---
+      tags: ["CLI", "git", "Branching and Merging", "Inspection Version"]
+      ---
+      - 基本的なログ表示
+      ```bash
+      git log --oneline
+      ```
+
+      - ブランチの分岐を視覚的に表示
+      ```bash
+      git log --graph --oneline --all
+      ```
+
+      - 特定のファイルの変更履歴
+          - ファイル名の変更があっても、その前のコミットログまで追うことができる
+      ```bash
+      git log --follow -- filename
+      ```
+
+      - developにはない現在のブランチのみのコミットを表示する
+      ```bash
+      git log develop..HEAD
+
+      # -p で差分も確認できる
+      git log -p develop..HEAD
+
+      # ここからmergeコミットを取り除くには
+      git log --no-merges develop..HEAD
+
+      # tig でも同様
+      tig -p --no-merges develop..HEAD
+      ```
+    LOG_FILE
+
+    TEST_CHECKOUT_FILE_CONTENT = <<~CHECKOUT_FILE
       ---
       tags: ["CLI", "git", "Branching and Merging", "legacy"]
       ---
-      ## `git switch`: ブランチの操作
+      ## git checkout: git restore + git switchの機能があるgit CLI
+      ## `git checkout`から`git switch`, `git restore`へ
+      - `git checkout`の役割
+          - ブランチの切り替え
+          - 新規ブランチの作成
+          - ファイルの復元
+          - コミットのチェックアウト
+
+          -> これらを`git switch`か`git restore`へ
+    CHECKOUT_FILE
+
+    TEST_PUSH_FILE_CONTENT = <<~PUSH_FILE
+      ---
+      tags: ["CLI", "git", "Sharing and Updating Projects"]
+      ---
+      - 現在チェックアウトしているブランチをpushする
+      ```bash
+      # 最もシンプルな方法
+      git push origin HEAD
+      # 上流ブランチ(upstream)が設定済みならgit push でOK
+      git push
+      # 最初に-uを付けて上流を設定しておけばいい
+      git push -u origin HEAD
+      ```
+
+      ## 上流ブランチ(Upstream Branch)
+      - ローカルブランチが追跡(トラッキング)しているリモートブランチのこと
+      ```bash
+      ## 上流ブランチの設定方法
+      # -u(--set-upstream)オプションを追加する
+      git push -u origin <branch-name>
+
+      ## 現在のブランチが上流ブランチに設定されているかどうかを確認
+      git rev-parse --abbrev-ref @{upstream}
+      # -> 未設定の場合はエラーになる
+      ```
+    PUSH_FILE
+
+    TEST_RESET_FILE_CONTENT = <<~RESET_FILE
+      ---
+      tags: ["CLI", "git", "Basic Snapshotting"]
+      ---
+      ## git reset
+      - resetとrevertの違い
+          - reset -> コミットログが残らない
+          - revert -> コミットログが残る
+
+      - featureブランチで直前のコミットを取り消す
+      ```bash
+      git reset --soft HEAD^
+      ```
+    RESET_FILE
+
+    TEST_REV_PARSE_FILE_CONTENT = <<~REV_PARSE_FILE
+      ---
+      tags: ["CLI", "git", "Plumbing Commands"]
+      ---
+      - rev-parse
+          - "Pick out and massage parameters"というporcelain command
+
+      - `git rev-parse --show-toplevel`
+          - 対象のgitリポジトリの第一階層のディレクトリを取得できるコマンド
+          - このコマンドをスクリプトで使用する際の注意点
+          1. gitリポジトリ外で実行するとエラーになる
+          2. worktree内での実行、シンボリックリンク経由による実行、サブモジュール内での実行
+
+          - 改善版
+      ```bash
+      # Add Error Handling
+      REPO_ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || {
+        echo "Error: not inside a git repository" >&2
+        exit 1
+      }
+
+      TARGET_PATH="$REPO_ROOT/path/to/target"
+      ```
+
+      - なお、gitに依存したくない場合はこちら
+      ```bash
+      SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+      REPO_ROOT="$(cd "$SCRIPT_DIR/path/to/target" && pwd)"
+      ```
+    REV_PARSE_FILE
+
+    TEST_UPSTREAM_FILE_CONTENT = <<~UPSTREAM_FILE
+      ---
+      tags: ["git", "Sharing and Updating Projects", "Branching and Merging", "Option"]
+      ---
+      ## upstream: 追跡ブランチ
 
       ```bash
-      # ブランチの切り替え
-      git switch <branch>
+      ## git pushするときに-u(--set-upstream) originを付けると、そのブランチは追跡ブランチとなる
+      git push -u origin feature/foobar
+      # -> 次回以降はgit pushだけでpushできる
 
-      # 新規ブランチを作成して切り替え
-      git switch -c <branch>
+      ## 追跡ブランチが設定されているかどうかを確認するには
+      git branch -vv
+      # -> 三番目の項目に[origin/feature/foobar]などと表示されていれば、そのブランチは追跡ブランチ
+      ## コマンドで抽出するなら:
+      git branch -vv | grep '[origin/'
 
-      # 特定のコミット・ブランチから新しいブランチを作成して、そのブランチに切り替える場合
-      git switch -c <branch> <commit>
+      ## 追跡ブランチを取り消すには
+      git branch --unset-upstream develop
+
+      ## ただし、git pullするときにorigin developを追加する必要がある
+      git pull origin develop
       ```
-    SWITCH_FILE
+    UPSTREAM_FILE
 
-    TEST_GITLAB_FILE_CONTENT = <<~GITLAB_FILE
+    TEST_DATA_EXCHANGER_FILE_CONTENT = <<~DATA_EXCHANGER_FILE
       ---
-      tags: ["SaaS"]
+      tags: ["How to", "Network"]
       ---
-      ## gitlab: コード管理プラットフォーム
+      ## 概要
+      - パソコン間でファイルの送受信をしたいときなど
 
-      ### SSHキー問題
-      - SSHキーを手順通りに設定してもすぐdeniedとなってしまっていた
-          - SSHキーが複数あると~/.ssh/id_rsaかid_ed25519を読み取ってしまう
-          - そのため、次のドキュメントに従って適切なキーを設定すること
-              - https://docs.gitlab.com/user/ssh_troubleshooting/#error-permission-denied-publickey
-    GITLAB_FILE
+      ### 送り手側
+      1. ncで送信する
+      ``` sh
+      # -l でリスナーモードにする
+      # ポート番号は任意のものを使用する。一旦8888とする。
+      cat file.txt | nc -l 8888
 
-    TEST_DIRECTORY_FILE_CONTENT = <<~DIRECTORY_FILE
-      ---
-      tags: ["How to", "Directory"]
-      ---
-      ## directory: ディレクトリ構成図を書くときに使う記号
-
-      - 例
+      # 画像などは多分こっちがいい
+      nc -l 8888 < file.jpeg
       ```
-      home/
-      ├─ foo/
-      │  ├── file1.txt
-      │  ├── file2.txt
-      │  └── file3.txt
-      ├─ bar/
-      ├─ bar/
-      └─ qux/
-      ```
-    DIRECTORY_FILE
 
-    TEST_RANDOM_FILE_CONTENT = <<~RANDOM_FILE
+      2. 送信側IPアドレスを調べる
+      ``` sh
+      ifconfig | grep "inet "
+      ```
+
+      ### 受け手側
+      1. ncで受信する
+      ``` sh
+      nc [送り手川のIPアドレス] 8888 > received.txt
+      ```
+    DATA_EXCHANGER_FILE
+
+    TEST_LINE_NUMBER_FILE_CONTENT = <<~LINE_NUMBER_FILE
       ---
-      tags: ["How to", "Generator"]
+      tags: ["bash", "CLI", "行数", "表示", "文字列処理", "how-to"]
       ---
-      ## Random: 乱数やランダムな文字列の表示方法
+      ## Line Number: 行数の表示を行うbashのCLI
+      1. 全行に番号を付ける場合`cat -n`
       ```bash
-      ## 1から100までの数が4カラムで表示される
-      jot -r 100 | rs 25
+      cat -n foo.txt
       ```
-    RANDOM_FILE
 
-    TEST_SPECIAL_CHARACTERS_FILE_CONTENT = <<~SPECIAL_CHARACTERS_FILE
-      ---
-      tags: ["How to", "Characters", "Keyboard"]
-      ---
-      ## 特殊文字(Special Characters)
-      - 特殊文字とその文字の打ち方について
+      2. 空行を除いて表示`nl`
+      ```bash
+      nl foo.txt
+      ```
 
-      ### バックスラッシュ(\\)
-      - M + ¥
-          - <kbd>option</kbd> + <kbd>¥</kbd>
-    SPECIAL_CHARACTERS_FILE
+      3. スクロースしながら表示`less -N`
+      ```bash
+      less -N foo.txt
+      ```
+    LINE_NUMBER_FILE
 
-    TEST_HOVER_FILE_CONTENT = <<~HOVER_FILE
+    TEST_SERVER_FILE_CONTENT = <<~SERVER_FILE
       ---
-      tags: ["CSS", "擬似クラス"]
+      tags: ["How to", "Network"]
       ---
-      ## hover: CSSの擬似クラス(pseudo-classes)
-      - カーソルを要素の上にかざしたときに発動するスタイル
+      - server: 簡易的なWebサーバーを起動させる方法
+      ```bash
+      # ruby
+      ruby -rwebrick -e 'WEBrick::HTTPServer.new({:DocumentRoot => "./"}).start'
 
-      ### 順番
-      - LVHA順で定義されるようにする
-          - :link — :visited — :hover — :active
+      # python
+      python3 -m http.server 8000
+      ```
+    SERVER_FILE
+
+    TEST_AWK_FILE_CONTENT = <<~AWK_FILE
+      ---
+      tags: ["bash", "CLI", "awk", "text", "edit"]
+      ---
+      ## awkの基本
+      パターンにマッチした行に対してアクションを実行する
+      ```
+      pattern1 { action1 }
+      pattern2 { action2 }
+      ```
+
+      ## ビルトイン関数
+      - substr
+      strの一部を抽出する
+      ```
+      substr(str, start[, length])
+      ```
+
+      ## オプション
+      - `-v`: awkから参照可能な変数を指定する
+
+      ## セパレーター
+      - FS: 入力時のフィールドセパレーター
+          - デフォルトは空白文字で、デフォルトだとタブや改行文字もセパレーターとして認識されるとのこと
+
+      - RS: 入力時のレコードセパレーター
+          - デフォルトは改行文字
+
 
       ## 例
-          - 擬似クラスを複数記載する場合はカンマで区切る
-      ```css
-      .link-button:hover, :active {
-          background-color: blue;
-      }
-      ```
-    HOVER_FILE
-
-    TEST_SETUP_FILE_CONTENT = <<~SETUP_FILE
-      ---
-      tags: ["Java", "Setup"]
-      ---
-      ## Java setup: Javaプロジェクトのセットアップ
-      ### インストール・パス
-      - インストール
-          - homebrewを使った
-
-      - パス
-          - `brew info java`で分かる
-
-      ### gradleによるプロジェクトのセッツアップ(WIP)
-      - gradleのインストール
-          - homebrewを使った
-
-      - パスなどのセットアップ
-          - gradleのドキュメントを確認すること
-              - https://docs.gradle.org/current/userguide/installation.html
-              - #JAVA_HOMEが必要
-
-      - プロジェクトのセットアップ
-          - `gradle init`を実行する
-              - javaのバージョンは`java -version`で確認すること
-          - * Application => Java => Single application projectを選択する
-              - まだLibraryを使うような場面がない
-              - Basicは空のテンプレートが出来るだけ
-
-      - 実行
-          - 補足: `java path/to/App.java`でもファイルの実行は可能
+      - 長い行を削除してファイルを表示する
       ```bash
-      ./gradlew run
-
-      ## なお、./gradlewのタスク一覧は次のコマンドで確認可能
-      ./gradlew tasks
-
-      ## その他、runコマンドのヘルプは次の通り
-      ./gradlew help --task run
-
-      ## テストの実行
-      ./gradlew test
-      ```
-    SETUP_FILE
-
-    TEST_CONSOLE_FILE_CONTENT = <<~CONSOLE_FILE
-      ---
-      tags: ["JavaScript", "Debug", "I/O"]
-      ---
-      - console
-      ```javascript
-      # Map オブジェクトにはconsole.table()を使うと中身が見やすい
-      const map = new Map(obj);
-      console.table(map);
-
-      # Object にはconsole.dir() がいい
-      # Map に使うと全部見えてしまう
-      console.dir(obj);
-      ```
-    CONSOLE_FILE
-
-    TEST_MAP_FILE_CONTENT = <<~MAP_FILE.freeze
-      ---
-      tags: ["JavaScript", "連想配列", "データ構造", "Notation"]
-      ---
-      - map
-      ```javascript
-      # 値を得るときはget() を使う
-      const map = new Map();
-
-      map.get("key")
-      // -> key に対応するvalue が返ってくる
+      cat error.log | awk 'length($0) <= 100 { print $0 }'
       ```
 
-      ## JSDoc の書き方
-      ```javascript
-      /**
-       *#{' '}
-       * @param {Map<string, String>} userMap - ユーザーとユーザーに紐づくMap
-       */
-      ```
-    MAP_FILE
-
-    TEST_PACKAGE_JSON_FILE_CONTENT = <<~PACKAGE_JSON_FILE.freeze
-      ---
-      tags: ["JavaScript", "Package Manager", "Setting"]
-      ---
-      ## package.json:#{' '}
-
-      ### バージョン指定について
-      - 数字のみ: 指定したバージョンと正確に一致するバージョンがインストールされる
-
-      - キャレット(^): メジャーバージョン以外の更新は可能とする
-          - ^1.2.3: 1.2.3以上、2.0.0未満までのバージョン更新を可能とする
-
-      - チルダ(~): マイナーバージョンの更新を可能とする
-          - ~1.2.3: 1.2.3以上、1.3.0未満までのバージョン更新を可能とする
-
-      - 大なり(>): 指定したバージョン以上なら更新可能とする
-    PACKAGE_JSON_FILE
-
-    TEST_LUA_FILE_CONTENT = <<~LUA_FILE
-      ---
-      tags: ["lua", "Package Manager", "Linter", "Setting", "Formatter"]
-      ---
-      ## lua
-
-      ### パッケージマネージャー
-      - `luarocks`を使う
-          - homebrewからインストールする
-
-      ### リンター
-      - `luacheck`を使う
-          - luarocksからインストールする
-              - ref: https://github.com/lunarmodules/luacheck#installation
-
-      - neovimの設定ファイルにLinterを実行
-          - dotfiles/の下に`.luacheckrc`を作成する
-              - globalsに`vim`を設定し、accessing undefined variable vimの警告をなくす
-
-      - 実行
+      - フィールドセパレーターをタブ文字に指定する
+      -
       ```bash
-      luacheck config/nvim/**/*.lua
+      memo tags -c | awk -v FS="\t" '$1 == 1 { print $2 }'
       ```
-    LUA_FILE
+    AWK_FILE
 
-    TEST_ONELINER_FILE_CONTENT = <<~ONELINER_FILE
-      ---
-      tags: ["perl", "oneliner", "表示", "edit", "substitute", "regex"]
-      ---
-      ## Perl one-liners: Perlによるワンライナー
-      ### ドキュメント
+    TEST_EBNF_FILE_CONTENT = <<~EBNF_FILE
+      ## EBNF: 拡張バッカス・ナウア記法
+      ### 概要
+      - 文脈自由文法を定義するのに使う
+      - 連接、選択、繰り返しと非終端記号・終端記号から成り立つ
+          - Sequence, Selection, Repetition(Iteration)
 
-                  ## 総合的なドキュメント・目次
-                  man perl
-
-                  ## コマンドラインのオプションはperlrunに解説がある
-                  man perlrun
-
-                  ## 正規表現の場合は次の三つのうちのどれか
-                  man perlrequick
-                  man perlretut
-                  man perlre
-
-      ### ファイルの編集と表示
-
-                  ## 1. 適当にファイルを作成する
-                  cat << EOF > foo.txt
-                  > aaa
-                  > bbb
-                  > ccc
-                  EOF
-
-                  ## 2. ファイルの置換は次のように指定する
-                  perl -i -pe 's/bbb/ddd/g' foo.txt
-
-                  ## 3. 確認してみる
-                  cat foo.txt
-                  # 次のように表示される
-                  # > aaa
-                  # > ddd
-                  # > ccc
-
-                  ## 2.1. 表示も行う
-                  ## perl -ne 'say if /ddd/' foo.txtだと表示できないみたいだ
-                  perl -ne 'print if /ddd/' foo.txt
-                  # 次のように表示される
-                  # > ddd
-
+      ### 記号の意味
+      - =: 定義
+      - ,: 連結
+      - |: 選択(区切り)
+      - { ... }: 繰り返し(０回以上の繰り返し)
+      - ( ... ): グループ化
+      - ;: 終端
+      - " ... ": 終端記号
+      - (* ... *): コメント
+      - [ ... ]: オプション (０回または１回の繰り返し)
+      - ' ... ': 終端記号(二重引用符と入れ子になった場合に使う)
 
       ### 例
-      #### 正規表現の例
-      ```perl
-      # 空行
-      /\A\s*\Z/
+      - 空白なしの四則演算の場合
+      ```ebnf
+      expr   = term , { ( "+" | "-" ) , term } ;
+      term   = factor , { ( "*" | "/" ) , factor } ;
+      factor = number | "(" , expr , ")";
+
+      number = digit , { digit } ;
+      digit  = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" ;
+      ```
+    EBNF_FILE
+
+    TEST_LANG_JAVASCRIPT__FILE_CONTENT = <<~LANG_JAVASCRIPT__FILE
+      ---
+      tags: ["JavaScript", "配列", "データ構造"]
+      ---
+      - Array
+      ```javascript
+      # 配列の最後の値を取得するのにat() が使えるようになった
+      arr.at(-1);
+
+      # 配列の内、最後だけを取り除く場合slice() が使える
+      arr.slice(0, -1)
+      ```
+    LANG_JAVASCRIPT__FILE
+
+    TEST_JSDOC_FILE_CONTENT = <<~JSDOC_FILE.freeze
+      ---
+      tags: ["JavaScript", "Annotation", "Notation"]
+      ---
+      ## JSDoc の書き方
+      ```javascript
+      ## Array
+      # ex.1
+      /** @type {Array<number>} */
+
+      # ex.2
+      /**
+       * URL の文字列を処理する
+       *#{' '}
+       * @param {Array<string>} urls - URL の文字列#{' '}
+       */
+       const processUrls = (urls) => processedUrls;
+
+       ## string
+       ### 先頭のアルファベットは小文字のはず
+      /**
+       * string か boolean
+       *
+       * @type {(string | boolean)}
+       */
+      var sb;
+      ```
+    JSDOC_FILE
+
+    TEST_NPM_FILE_CONTENT = <<~NPM_FILE
+      ---
+      tags: ["JavaScript", "Package Manager", "Setting", "CLI"]
+      ---
+      - npm: パッケージマネージャー
+      ```bash
+      ## グローバルにインストールしたコマンドの確認
+      npm list -g
+
+      ## こちらの方が見やすい場合があるかも
+      npm list -g --depth=0
+
+      ## npx: ローカルかリモートのnpmパッケージを実行
+      ## -> pnpm dlxと違いローカルのパッケージを使用して実行することもあるみたい
+      npx jest
+      ```
+    NPM_FILE
+
+    TEST_PNPM_FILE_CONTENT = <<~PNPM_FILE
+      ---
+      tags: ["JavaScript", "Package Manager", "Setting", "CLI"]
+      ---
+      - pnpm: パッケージマネージャー
+      ```bash
+      ## exec: プロジェクトのスコープでコマンドを実行
+      pnpm exec textlint
+
+      ## 他のコマンドと被らなければexecは省略可能
+      pnpm textlint
+
+      ## pnpm dlx (alias pnpx): レジストリから直接取得し、コマンドを実行
+      ## dlx => execにするには、該当のパッケージをpnpm addで追加すればよい
+      pnpx create-vue my-app
+      pnpm dlx create-vue my-app
+      # ドキュメントにはpnxのaliasesがpnpm dlx, pnpxとあるが、pnxだけが今の環境だと動かない
+      # ref: https://pnpm.io/ja/cli/pnx
+
+      # パッケージのインストール
+      # バージョンを正確に指定するには--save-exact, -Eを使う
+      pnpm add -E tsx
+      # コマンドのグローバルインストールも可能
+      pnpm add -g textlint
+
+      # グローバルコマンドのリストを確認
+      pnpm list -g
+
+      # そしてアンインストールする場合
+      pnpm uninstall -g textlint
       ```
 
-      #### 検索・表示
+      ## 設定: pnpm-workspace.yaml
+      ```yaml
+      allowBuilds:
+        # JavaScriptのバンドラーを有効にする
+        esbuild: true
+      # キャレットを付けず、正確なバージョンをpackage.jsonに記載する
+      saveExact: true
+      # パッケージが公開されてから指定した時間(分)以上経過しないと、そのパッケージをインストールできないようにする。
+      # デフォルトは1440分(１日)
+      minimumReleaseAge: 1440
+      ```
+    PNPM_FILE
 
-                  ### ドットファイルだけを取得
-                  ls -alGpF | perl -lane 'print if $F[-1] =~ /^./'
-
-                  ### bashのマニュアルから章を抜き出すコマンド
-                  man bash | perl -ne 'print if /^[A-Z]/'
-
-                  ### 特定のフォルダから、"href="か"src="が含まれている行を抜き出すコマンド(正規表現の「選択」)
-                  find packages/web/src | xargs -I@ perl -ne 'print if /href=|src=/' @
-
-      #### 置換
-
-                  ### 対象ファイルについて、文字列の一括置換を行う場合
-                  git grep -l NOT_FOUND_MESSAGE | xargs -I@ perl -i -pe 's/NOT_FOUND_MESSAGE/READ_RESULT_IS_NOT_FOUND/g' @
-
-                  ### マッチする部分が正規表現ではなくて文字列である場合は、正規表現の最初に\Qを付ける
-                  ### 置換する文字列にも\Qを付けてしまうと、メタ文字も一緒に置換されてしまう
-                  echo "_(expected).must_equal(actual)" | perl -pe 's/\Q_(expected).must_equal(actual)/_(actual).must_equal(expected)/g'
-
-                  ### マッチングしたものを取り出す場合: https://perldoc.jp/docs/perl/5.22.1/perlretut.pod#Extracting32matches
-                  ### グループ化メタ文字()の中でマッチしたものは、$1, $2, ...などで取り出せる
-                  ### must_equalのカッコの中身にマッチさせて、その中身を_()の中に移動する
-                  echo "_(expected).must_equal([:list, 'foo'])" | perl -pe 's/\Q_(expected).must_equal(\E(.+))/_($1).must_equal(expected)/g'
-                  # => _([:list, 'foo']).must_equal(expected)
-
-
-      ### コマンドラインのオプション
-          - `man perlrun`にオプションのドキュメントがある。詳しくはそちらを参照すること。
-      - -e: perlのワンライナーを入力するために使用する。-eの後にワンライナーを入力すれば、perlはそのワンライナーを認識する
-      - -n: 一行ずつ処理する。ダイアモンド演算子と`while (<>) {...}`と同じ。`sed -n`や`awk`と似たような処理を実行する
-      - -p: -nと同じように一行ずつ処理するが、警告が-nより詳しい。perlにprintさせるだけなら、-nを使う。
-      - -i: in-placeで編集する。-iの後に何も指定しなければ、同じファイルを編集する。バックアップが不要なら`perl -i -e '...' <filename>`のようにして使う。
-      - -l: 行末処理の自動化を行う。入力時に改行を削除し、出力時に改行を追加する。
-
-      ### 正規表現のオプション
-      - \Q: その正規表現のメタ文字をエスケープする
-      - \E: \Qなどのエスケープを\Eが追加された位置で終了させる
-      - \A: 文字列の先頭にマッチする
-      - \Z: 文字列の末尾にマッチする。ただし、後ろに改行文字があっても構わない。
-      - \z: 文字列の完全な末尾にマッチする
-      - \b: ワード境界アンカー。`/\bhunt/`とすると、shuntにはマッチしないが、huntingにはマッチする。
-      - \B: 非ワード境界アンカー。`/\bsearch\B/`とすると、searchesなどにはマッチするが、search, researchingにはマッチしない。
-    ONELINER_FILE
-
-    TEST_ARGUMENTS_FILE_CONTENT = <<~ARGUMENTS_FILE
+    TEST_NAMING_CONVENTION_FILE_CONTENT = <<~NAMING_CONVENTION_FILE
       ---
-      tags: ["Ruby", "引数", "TODO"]
+      tags: ["命名規則", "引数"]
       ---
-      ## Arguments: Rubyの引数の取り扱いについて
-      - キーワード引数
+      ## 命名規則
+      - プログラミングで大事な命名の、その規則や習慣について
+
+      - 対になっている
+          - synonym antonym dictionaryがあったらいいかも
+          Entry <-> Collection
+
+      ### 引数の命名規則: arguments
+      - argc(Argument Count)
+          - 引数の数を表す
+          - 慣用上、C, C++などで使われる
+
+      - argv(Argument Vector)
+          - 引数の要素(文字列の配列)を表す
+          - 慣用上、C, C++などで使われる
+
+      - args(Arguments)
+          - 引数全体を表す
+          - 慣用上、JavaやPythonで使われる
+    NAMING_CONVENTION_FILE
+
+    TEST_UV_FILE_CONTENT = <<~UV_FILE
+      ---
+      tags: ["CLI", "Python", "Package Manager", "Project Manager"]
+      ---
+      ## uv: Pythonのパッケージ＆プロジェクトマネージャー
+
+      ### インストールなど
+      ```bash
+      # homebrewでインストール可能
+      brew install uv
+      ```
+
+      ### プロジェクトの作成・実行
+      ```bash
+      # helloフォルダが作成され、その中にプロジェクトの雛形が作成される
+      uv init hello
+
+      # プロジェクトの実行
+      cd hello/
+      uv run hello
+      ```
+
+      ### パッケージの追加・管理
+      ```bash
+      # 対象のパッケージをrequestsとする
+      # シンプリに追加
+      uv add requests
+
+      # バージョン指定
+      uv add 'requests==2.31.0'
+
+      # requirements.txtから追加する場合は、-rオプションを指定する
+      uv add -r requirements.txt -c constraints.txt
+
+      # 削除
+      uv remove requests
+
+      # パッケージのアップデート
+      uv lock --upgrade-package requests
+      ```
+    UV_FILE
+
+    TEST_LANG_RUBY__FILE_CONTENT = <<~LANG_RUBY__FILE
+      ---
+      tags: ["Ruby", "配列", "Creation", "Concatenation", "データ構造"]
+      ---
+      # Array: 配列について
+
+      ## 配列の結合
+      - `<<, push, concat, +`について
+          - <<: 配列の末尾に破壊的に要素を追加する
+              ```ruby
+              arr = [1,2,3]
+              # => [1, 2, 3]
+              arr << 4
+              # => [1, 2, 3, 4]
+              ```
+
+          - push: 指定された要素を順番に配列の末尾に追加する
+              - docs: https://docs.ruby-lang.org/ja/latest/method/Array/i/append.html
+              ```ruby
+              array = [1, 2, 3]
+              array.push 4
+              array.push [5, 6]
+              array.push 7, 8
+              # => [1, 2, 3, 4, [5, 6], 7, 8]
+              ```
+
+          - concat: 配列の末尾に破壊的に配列を追加する
+              ```ruby
+              arr = [1, 2, 3]
+              # => [1, 2, 3]
+              arr.concat([4, 5, 6])
+              # => [1, 2, 3, 4, 5, 6]
+              ```
+
+          - +: 自分と他の配列同士を繋げた配列を生成して返す
+    LANG_RUBY__FILE
+
+    TEST_BIT_FILE_CONTENT = <<~BIT_FILE
+      ---
+      tags: ["Ruby", "ビット演算"]
+      ---
+      ## Bit operations in Ruby: Rubyでのビット演算
+
+      ### 基本
+      - 二進数の文字列 => 整数: `str.to_i(2)`を使う
+
+      - 整数 => 二進数の文字列: `i.to_s(2)`を使う
+    BIT_FILE
+
+    TEST_CLASS_FILE_CONTENT = <<~CLASS_FILE
+      ---
+      tags: ["Ruby", "memo-summary"]
+      ---
+      ## Rubyとクラス
+      - 用語整理のためにメモを作成
+
+      ## 用語集
+      - クラス
+      クラスが仕様でオブジェクトなどが実装という理解
+
+      - オブジェクト、インスタンス、レシーバ
+          - どれもクラスから作成される実装の方をさすという理解
+          - オブジェクトだと意味の範囲が広くなってしまう
+          - インスタンスがちょうどいい
+          - レシーバは呼び出し、受け取りの文脈で使われるのだろう
+
+      - メソッド、メッセージ
+          - オブジェクトの振る舞いのことをさす
+          - ざっくり関数だが、さらに広く手続きとも言えるし...
+          - 他、メッセージというのも使う。先述のレシーバと組み合わせて使うのだろうか？
+
+      - 属性、アトリビュート、プロパティ
+          - オブジェクトに設定あるいは取得できる値のこと
+
+      - インスタンスメソッド
+          - 次のようなよく使うメソッドのこと
+          - インスタンスメソッドからクラスメソッドを呼び出す場合の例も記載した
       ```ruby
-      ### 出典: https://www.ruby-lang.org/ja/news/2019/12/12/separation-of-positional-and-keyword-arguments-in-ruby-3-0/#what-is-deprecated
-      ## キーワード引数を渡したい場合は次の形式にすべき
-      foo(k: expr)
-      foo(**expr)
+      class Klass
+        # クラス変数: クラスメソッドからでも参照できる変数
+        # ライブラリの設定情報を入れる場合などに使う。あまり使わない。
+        @@config = 'develop'
 
-      ## キーワード引数を受け取りたい場合は次の形式にすべき
-      def foo(k: default)
-      def foo(k:)
-      def foo(**kwargs)
+        def foo
+          :foo
+        end
+
+        # インスタンスメソッドからクラスメソッドを呼び出す
+        def call_class_method
+          Klass.bar
+        end
+
+        def self.bar(baz)
+           # クラスメソッドで@fooのように変数を定義した場合は、クラスインスタンス変数と呼ばれ、インスタンス変数と区別される
+           @baz = baz
+          :bar
+        end
+
+        ## クラスの入れ子はクラスの継承とは違う
+        ## 名前空間を作る場合に使うが、モジュールを使う場合の方が多い
+        class SubKlass
+          def initialize(qux)
+            @qux = qux
+          end
+        end
+      end
       ```
-    ARGUMENTS_FILE
 
-    TEST_ASSIGNMENT_FILE_CONTENT = <<~ASSIGNMENT_FILE.freeze
-      ---
-      tags: ["Ruby", "配列", "演算子式", "初期化"]
-      ---
-      ## assignment: Rubyの代入式
-      - 参照(api-docs): https://docs.ruby-lang.org/en/master/syntax/assignment_rdoc.html#abbreviated-assignment
+      - インスタンス変数
+          - `@foo`のこと
 
-      ### 初期化子
-      ```ruby
-      # a が偽か未定義ならば1を代入。
-      a ||= 1#{'         '}
-      ```
-    ASSIGNMENT_FILE
+      - アクセサメソッド
+          - ゲッター・セッターメソッドの総称
+          - インスタンス変数を外部から読み書きできるようにするには、`attr_accessor <symbol>`を使う
 
-    TEST_BUNDLE_FILE_CONTENT = <<~BUNDLE_FILE
+      - クラスメソッド
+          - `def self.foo`のこと
+          - そのクラスのインスタンスのデータを使わないでメソッドを定義したい場合に使う
+
+      - 定数
+          - 大文字で書く
+
+      - super
+          - initializeにsuperと書くと、スーパークラスに引数を全て渡せる
+          - また、super()と書くと、スーパークラスには引数が渡らない
+    CLASS_FILE
+
+    TEST_GEM_FILE_CONTENT = <<~GEM_FILE
       ---
-      tags: ["CLI", "Ruby", "Project Manager", "Dependency Management"]
+      tags: ["CLI", "Ruby", "Package Manager"]
       ---
-      ## bundle: パッケージの依存関係を管理するためのCLIアプリ
+      ## gem: Rubyのパッケージマネージャー
+          - プロジェクトごとにパッケージを管理する場合はbundleを使う
 
       ### コマンドの一覧を見る方法(zsh)
       ```zsh
       # gemと打った後、スペースを一つ入れてTabを押すと、サブコマンドの一覧が見れる
-      bundle <TAB>
+      gem <TAB>
       ```
 
-      ### プロジェクトの作成
+      #### 実用
       ```bash
-      # Gemfileを作成する
-      bundle init
+      ## パッケージをアップデートする
+      gem update
 
-      # 使いたいパッケージを追加する
-      bundle add minitest
-
-      # 作成されるGemfileに使いたいパッケージを記載してもいい
-      gem "rails", "~>8.1"
-
-      # パッケージをインストールする
-      bundle install
+      ## 古いパッケージをクリーンアップする
+      gem cleanup
       ```
 
-      ### プロジェクトごとに使用するコマンド
+      - 例
       ```bash
-      # そのプロジェクトの全てのgemを確認する
-      bundle show
+      # RubyGems のリポジトリを調べる
+      gem search -r <package>
 
-      # そのプロジェクトのパッケージを読み込んだ状態でirbにログインする
-      bundle exec irb
+      ## 例: pryに関係のあるパッケージを調べる
+      gem search -r pry
+
+      # gem のサブコマンド一覧を表示する
+      gem help commands
+
+      # gem list のhelp を確認する
+      gem help list
       ```
 
-      ### rakeとbundle exec rakeの違い
-      - `rake` -> システムにインストールされた`rake`を使う
-      - `bundle exec rake` -> Gemfile.lockで固定されたバージョンの方の`rake`を使う
-
-      ### bundle gem
-      ```bash
-      # rubygem を作るための雛形を作成するコマンド
-      # <name> -> . とすればカレントディレクトリが指定される
-      # Gemfile や README が既にあると、上書きしていいかどうか聞かれる
-      bundle gem <name>
-      ```
-
-      ### bundler/gem_tasks
+      ## Gemfileのバージョン指定
       ```ruby
-      # Rakefileでbundler/gem_tasksをインポートすると、build, release, installなどが行える
-      require "bundler/gem_tasks"
+      ## バージョンを固定する場合
+      gem "minitest", "6.0.6"
+
+      ## 指定したバージョン以上を使う
+      gem "minitest", ">= 6.0.6"
+
+      ## 6.0.6から6.1.0未満までを使う(悲観的なバージョン指定)
+      ## バージョンの桁数によって指定する範囲が変わる
+      gem "minitest", "~> 6.0.6"
+
+      ## これなら6.0以上7.0未満となる
+      gem "minitest", "~> 6.0"
       ```
-    BUNDLE_FILE
 
-    TEST_COMPARE_FILE_CONTENT = <<~COMPARE_FILE
+      - 自分でインストールしたgemの一覧
+          - (1)インストール先を指定して確認するコマンドや、(2)インストール場所ごとに分けて確認するコマンドを組み合わせて確認する。
+          1. `gem list -d`
+          2. `gem environment`
+    GEM_FILE
+
+    TEST_MINITEST_FILE_CONTENT = <<~MINITEST_FILE.freeze
       ---
-      tags: ["Ruby", "比較"]
+      tags: ["Ruby", "Testing Framework"]
       ---
-      ## Rubyオブジェクトの比較の仕方
-      - 趣旨: 言語やそのオブジェクトによって値の比較方法が特殊だったりするので
-          - JavaScriptの===や!= nullとか...言語によるので
-          - Rubyの中で特筆すべき比較方法を書いておく場所
+      ## minitest: 軽量なテスティングフレームワーク
 
-      - Setの比較
-          - ==について
-              1. どちらもSetオブジェクトであること
-              2. 要素が同数であること
-              3. 全ての要素が等しいこと
-    COMPARE_FILE
+      - expectedとactualの位置
+          - なぜか混同してしまうので
+      ```rb
+      ## spec形式
+      ## この順番！
+      _(expected).must_equal(actual)
 
-    TEST_INDEX_FILE_CONTENT = <<~INDEX_FILE
-      ---
-      tags: ["Ruby", "Idiom"]
-      ---
-      ## Index in Ruby: Rubyでのインデックスの取り扱い
-          - 取り扱いによく迷うので
+      ## assertion形式
+      assert_equal expected, actual
+      ```
 
-      ### 方針
-      #### each_with_index => with_indexを使う
-      - rubocopで修正される
-      - with_indexは引数をとって、その引数から数え始めることができる(offset argument)
-
-      ### 例
+      ### teardownでそのテストケースの名前を出力するには
+      - teardown内でnameを呼び出せばいい
       ```ruby
-      str_arr = ['foo', 'bar', 'baz']
-
-      ## インデックスの開始を１に定めた場合
-      str_arr.map.with_index(1) do |s, i|
-        p s, i
+      def teardown
+          puts "DB: #{name}" unless ~~~
       end
-      # => "foo", 1, "bar", 2, ...
       ```
+    MINITEST_FILE
 
-      ### injectと同時に使用する場合
-      - resultか真ん中のオブジェクトに割り当てられる値が何かバグったから違う方法で書いた方がいいかも
-          - 書くとしたら`[1, 2, ...].map.with_index.inject(0) { |result, (item, index)| ... }`とする
-    INDEX_FILE
+    TEST_PRINT_FILE_CONTENT = <<~PRINT_FILE
+      ---
+      tags: ["Ruby", "print", "配列", "比較", "標準出力"]
+      ---
+      ## print: 標準出力への表示、puts, p, ppとの比較
 
-    TEST_MODULE_FILE_CONTENT = <<~MODULE_FILE
-      ---
-      tags: ["Ruby", "TODO"]
-      ---
-      ## Rubyとモジュール
-      - TODO: クラスのときのように一通りまとめてみること
+      ### 配列とprint
+      ```ruby
+      ## 配列を定義する
+      arr1 = ["foo", "bar", "baz"]
 
-      ## Module#module_function
-      - メソッドをモジュール関数にする
-      - モジュール関数とは、プライベートメソッドかつモジュールの特異メソッドであるメソッドのことをいう
-          - メモ
-              - モジュール内にインスタンスメソッドを定義した場合、includeはできるが、FooModule.bar_methodのようなメソッドの指定ができない
-              - そのため、モジュールをincludeせずに直接指定してモジュールを利用するには特異メソッドにする必要がある
-              - そこでこのmodule_functionを使う
-    MODULE_FILE
+      ## putsだと改行した文字列として表示される
+      puts arr1
+      foo
+      bar
+      baz
 
-    TEST_RAKE_FILE_CONTENT = <<~RAKE_FILE
-      ---
-      tags: ["Ruby", "Task Runner"]
-      ---
-      - rake: タスクランナー
-      ```bash
-      # タスクの一覧を表示する
-      rake -T
+      ## printだと配列がそのまま標準出力に書き出される
+      ## また、print自体は何も返さない
+      print arr1
+      ["foo", "bar", "baz"] # => nil
+
+      ## pだと配列をそのまま表示し、p自身も表示したものと同様のものを返す
+      p arr1
+      ["foo", "bar", "baz"]
+      => ["foo", "bar", "baz"]
       ```
-    RAKE_FILE
+    PRINT_FILE
 
-    TEST_RUBY_FILE_CONTENT = <<~RUBY_FILE
+    TEST_RI_FILE_CONTENT = <<~RI_FILE
       ---
       tags: ["Ruby", "CLI", "documentation"]
       ---
-      ## Ruby
-      - manコマンドでCLIのrubyコマンドの使い方を見ることができる
-          - テストで何が行われているかとか、ワンライナーの書き方とかで参考になるかも
+      ## ri: RubyのCLIで読めるドキュメンテーションコマンド
+      - `ri`だけ打つと対話プロンプトに入る
+          - `Array#map`などと打てばドキュメントが読める
+          - `ri --no-pager Array`で標準出力にドキュメントが書き出される
+    RI_FILE
+
+    TEST_SETUP_FILE_CONTENT = <<~SETUP_FILE
+      ---
+      tags: ["Ruby", "setup"]
+      ---
+      ## Ruby Setup: Rubyでアプリを作成する場合
+      - 次の通り。
+          1. `bundle gem`を使う
+              - プロジェクトのフォルダ配下でコマンドを打つなら、引数に`.`を取ればいい
+              - (注意!): 既存の.rubocop.ymlなどは上書きされてしまう場合がある
+
+      ### コマンド
       ```bash
-      man ruby
+      bundle gem .
       ```
-    RUBY_FILE
+    SETUP_FILE
 
-    TEST_STRING_FILE_CONTENT = <<~STRING_FILE
+    TEST_STRUCT_FILE_CONTENT = <<~STRUCT_FILE
       ---
-      tags: ["Ruby", "string", "Creation", "Concatenation", "データ構造"]
+      tags: ["Ruby", "連想配列", "構造体", "データ構造", "値オブジェクト"]
       ---
-      # String: 文字列クラスについて
+      ## Struct: 構造体を作成するクラス、およびHash, Dataとの比較
 
-      ## 文字列の結合
-      - `+, <<, concat`について、
-          - <<, concatは破壊的変更である
-              - サイズの大きいデータを生成するときなどに使う
-              - `# frozen_string_literal: true`が指定されていると使えない
+      ### Structと、HashとDataとの比較・使い分け
+      - Hashは動的、Struct、Dataは静的
+          - Hashはキーが事前に決まってない場合に使う
+          - Struct, Dataは構造自体は先に決まっているものに使う
 
-          1. <<: 文字列を破壊的に連結する
-              ```ruby
-              str = "foo"
-              # => "foo"
-              str << "bar"
-              # => "foobar"
-              ```
+      ### その他
+      1. Hashの値は数値、文字列、シンボルなどが良く、配列あたりのオブジェクトは望ましくないらしい
+      2. それ以上、複雑なデータ構造を作成するならDataやStructを使う
+      3. でも、その中間のようなデータ構造はあるよなあ...
+    STRUCT_FILE
 
-          2. concat: 複数の文字列を破壊的に連結する
-              ```ruby
-              str = "foo"
-              # => "foo"
-              str.concat "bar", "baz"
-              # => "foobarbaz"
-              str
-              # => "foobarbaz"
-              ```
-
-          3. +: 元の文字列からその複製を返す
-              - 文字列がfrozenされていても使える
-              - パフォーマンスが悪くなるので、サイズの大きい文字列の生成をする際には注意すること
-    STRING_FILE
-
-    TEST_TYPE_CHECK_FILE_CONTENT = <<~TYPE_CHECK_FILE
+    TEST_YARD_FILE_CONTENT = <<~YARD_FILE
       ---
-      tags: ["Ruby", "型検査"]
+      tags: ["Ruby", "Generate documentation"]
       ---
-      ## Ruby型検査
-      - テストコード
-      ```ruby
-      ## 配列の要素が全て同じなら真が戻り値になる
-      ## Array#all?に検査したい型を入れる
-      require "minitest/expectations"
+      ## yard: ドキュメント生成のためのライブラリ
 
-      expected = seeds.all?(Memo::Model::Seed)
+      ### 記法
+      - 次のドキュメントが参考になる
+          - https://rubydoc.info/gems/yard/file/docs/GettingStarted.md#Declaring_Types
+      - YARD Type Parserというものもある
+          https://yardoc.org/types.html
 
-      _(expected).must_equal(true)
-      # => true
-      ```
-    TYPE_CHECK_FILE
+      #### 例
+      - 戻り値がStringかnilの場合: `@return [String, nil]`
+      - キーが文字列で値がシンボルか数値の場合: `Hash{String => Symbol, Number}`
+    YARD_FILE
 
-    TEST_TEST_ASSERTION_FILE_CONTENT = <<~TEST_ASSERTION_FILE
+    TEST_MARKDOWN_FILE_CONTENT = <<~MARKDOWN_FILE
       ---
-      tags: ["テストコード"]
+      tags: ["記法"]
       ---
-      ## テストアサーションについて
-      - いつもexpectedとactualを逆に書いている気がする......。
-      - 文献がいつもexpectedとactualが逆なような......
+      ## Markdown: 軽量なマークアップ言語
 
-      ### 期待値と実際の値
-      - expected(期待値): テストを実行する側が、こうあるべきとして定義する値
-      - actual(実際の値): テストを実際に実行して得られる値
+      - インデントコードブロック(個人のneovim環境)
+          1. 一つ以上改行を入れる
+          2. 三つ以上タブを入れるとインデントコードブロックとなる
+          3. 言語指定によるシンタックスハイライトはできないと思われる
 
-      ### Ruby
-      minitestのassert, specは次の順番でactual, expectedを書く
-      ```ruby
-      ### assert
-      assert_equal expected, actual
+      - 例
 
-      ### expectation
-      _(actual).must_equal(expected)
-      ```
-    TEST_ASSERTION_FILE
+                  ls -l
+                  pwd
+                  whoami
+    MARKDOWN_FILE
 
-    TEST_FORMAT_FILE_CONTENT = <<~FORMAT_FILE
+    TEST_MEMO_SUMMARY_FILE_CONTENT = <<~MEMO_SUMMARY_FILE
       ---
-      tags: ["meta", "format"]
+      tags: ["meta", "summary"]
       ---
-      ## format: メモフォルダをtextlintでフォーマットするための準備
+      ## summary: メモフォルダの集計情報
       ```bash
-      # textlintと日本語のスペース関連のプリセットをグローバルにインストール
-      pnpm add -g textlint textlint-rule-preset-ja-spacing
+      ## 作成したファイルの数
+      ## READMEなども含めた数
+      find memo -type f | wc -l
+      > 92
 
-      # ファイル名は必ず引用符で括る必要がある(自分の環境だけ？)
-      textlint --preset preset-ja-spacing "README.md"
+      ## 作成したファイルの総行数
+      ## 最後のtotalに表示される
+      find memo -type f | xargs wc -l
+      > 1597 total
+
+      ## ファイル名が重複しているものを集計する
+      git ls-files | xargs basename | grep -v 'README' | sort | uniq -c | awk '$1 > 1 { print $0 }'
+      ## lsやgrepでも集計情報が取得できそう
       ```
-    FORMAT_FILE
+    MEMO_SUMMARY_FILE
 
-    TEST_BUFFER_FILE_CONTENT = <<~BUFFER_FILE
+    TEST_COMMAND_FILE_CONTENT = <<~COMMAND_FILE
       ---
-      tags: ["neovim", "buffer", "Command Line Mode"]
+      tags: ["neovim", "Command Line Mode"]
       ---
-      ## buffer
+      ## Command Line Mode: neovimのコマンドラインモード
 
-      ### バッファの切り替え
+      ## コマンドの詳細を調べたい場合
       ```
-      # 次のバッファへ
-      :bn(:bnext)
-
-      # 前のバッファへ
-      :bp(:bprevious)
-
-      # 直前のバッファへ
-      :b#
-
-      # バッファの番号を指定して移動する
-      :b <number>
+      # コマンドラインモードでkeymapの詳細を調べる
+      :verbose command <Command>
+      # 例
+      :verbose command Git
       ```
+    COMMAND_FILE
 
-      ### バッファの一覧を確認する
-      ```
-      :ls
-      ```
-    BUFFER_FILE
-
-    TEST_COMMENTING_FILE_CONTENT = <<~COMMENTING_FILE
+    TEST_KEYMAP_FILE_CONTENT = <<~KEYMAP_FILE
       ---
-      tags: ["neovim", "Comment Out", "documentation"]
+      tags: ["neovim", "keymapping"]
       ---
-      ## commenting: コメントアウトなどの操作
-          1. ビジュアルモードでgcと打つと大体コメントアウトできる
-          2. ノーマルモードでgccと打つとその行だけコメントアウトできる
-
-      ## ドキュメントの探し方
-      ```
-      # ドキュメントはcommenting で検索する
-      :h commenting
-      ```
-    COMMENTING_FILE
-
-    TEST_NEO_TREE_FILE_CONTENT = <<~NEO_TREE_FILE
-      ---
-      tags: ["neovim", "plugin", "documentation"]
-      ---
-      ## neo-tree
-      - サイドバーにファイルツリーが表示されるneovimのファイラープラグイン
-
-      ### ファイルツリー内での操作
-      - ヘルプをみる: ?
-      - 隠しファイルを表示/非表示するトグル: H
-      - ファイルツリーの更新: R
-      - ファイルの追加: a
-      - ディレクトリの追加: A
-
-      ### ドキュメント
-      - 次のコマンドで確認できる
-      - :h neo-tree | only
-    NEO_TREE_FILE
-
-    TEST_NVIM_SURROUND_FILE_CONTENT = <<~NVIM_SURROUND_FILE
-      ---
-      tags: ["neovim", "plugin", "Operator", "Normal Mode", "documentation"]
-      ---
-      - nvim-surround
-          - 文字列を記号で囲ってくれる
-          - https://github.com/kylechui/nvim-surround
-
-      {example}
+      ## keymap
       - ドキュメント
-      :h nvim-surround | only
-          - ドキュメントに便利なエイリアス集などが載っている
+          - 例えばCTRL-Aなら:h | ^a
+              -　または:h | CTRL-A
 
-      ### 例
-      - 単語をHTMLタグで囲むには
-          `ysiwth1`
-          - タグを変更するには
-              `csth2`
+      ## noremap, silentの意味
+      - noremap
+          - 他のショートカットキーの設定に連鎖させないようにする
+      - silent
+          - キーの実行時に、画面下のコマンドラインに実行コマンドやメッセージを表示させない
 
-      ## 使い方(ドキュメントから)
-
-          Old text                    Command         New text
-      --------------------------------------------------------------------------------
-          # 単語単位でスペースを入れずにシンボルでくくる -> ysiw
-          surr*ound_words             ysiw)           (surround_words)
-          surr*ound_words             ysiw(           ( surround_words )
-          # 現在のカーソルから文末までシンボルでくくる
-          *make strings               ys$"            "make strings"
-          # くくってあるシンボルを消す -> ds
-          [delete ar*ound me!]        ds]             delete around me!
-          remove <b>HTML t*ags</b>    dst             remove HTML tags
-          # くくってあるシンボルを変更する -> cs<old-symbol><new-symbol>
-          'change quot*es'            cs'"            "change quotes"
-          <b>or tag* types</b>        csth1<CR>       <h1>or tag types</h1>
-          delete(functi*on calls)     dsf             function callsv
-    NVIM_SURROUND_FILE
-
-    TEST_READ_HELP_FILE_CONTENT = <<~READ_HELP_FILE
-      ---
-      tags: ["neovim", "documentation"]
-      ---
-      ## ドキュメント・help の読み方
-      ### nvim のドキュメント
-      ```bash
-      man nvim
+      # 例
       ```
-      - neovimのWebドキュメント: https://neovim.io/doc/user/
+      -- 次のバッファへ移動 (Tab)
+      vim.api.nvim_set_keymap('n', '<Tab>', ':bnext<CR>', { noremap = true, silent = true })
+      -- 前のバッファへ移動 (Shift+Tab)
+      vim.api.nvim_set_keymap('n', '<S-Tab>', ':bprevious<CR>', { noremap = true, silent = true })
+      ```
 
-      ### help の読み方 (vim と共通)
-      - helpを全画面で見る
-          - 一度`:h | only`と打ってから`h | <manual>`と打ってもOK
-      :h | only
-      - それか<Ctrl-W> H を押して、高さを最大にする
-      - なお、<Ctrl-W> K を押して、幅を最大にすると、高さが半分になってしまう
+      ## keymapの重複を調査する
+      ```
+      # checkhealthを実行すろと、which-keyプラグインの方でkeymapの重複を調べてくれる
+      :checkhealth
 
-      # ユーザーマニュアルの目次を開く
-      `:h user-manual`
+      # コマンドラインモードでkeymapの詳細を調べる
+      :verbose map <your-keybinding>
+      # 例
+      :verbose map <C-b>
+      :verbose nmap <leader>f
+      ```
+    KEYMAP_FILE
 
-      # 指定した項目を開く
-      `:h usr_06.txt`
+    TEST_NETRW_FILE_CONTENT = <<~NETRW_FILE
+      ---
+      tags: ["neovim", "plugin", "builtin"]
+      ---
+      ## netrw: 組み込みファイラ
+      - 起動
+      ```
+      :Ex
+      ```
 
-      # キーの表記法(Key Notation) を確認する
-      `:h key-notation`
+      - 表示モード切り替え
+      <kbd>i</kbd>
+          - thin -> long -> wide -> tree
+          - * このdotfilesではデフォルトの表示モードをtreeにしてある
 
-      # vim.keymap.set へ移動するには
-      <- :h -> lua の項目だった
-      1. :h | only
-      2. -> vim-script の項目へ移動する
-          - vim が付くものはvim-script の領域みたい
-      3. keymap で検索して、ジャンプしていけば、vim.keymap.set のドキュメントに辿り着く
+      - 新しいタブで開く
+      <kbd>t</kbd>
+    NETRW_FILE
+
+    TEST_VIM_PACK_FILE_CONTENT = <<~VIM_PACK_FILE
+      ---
+      tags: ["neovim", "plugin", "builtin", "documentation"]
+      ---
+      ## vim.pack
+      - neovim組み込みのプラグインマネージャー
+      - ドキュメント
+      :h vim.pack | only
+    VIM_PACK_FILE
+
+    TEST_READ_ONLY_FILE_CONTENT = <<~READ_ONLY_FILE
+      ---
+      tags: ["neovim", "read-only"]
+      ---
+      ## 閲覧モードなど
+      - 編集不許可の`-M`オプションを付けると便利。neovimでも同様。余計なキーを押したときに編集が不可能になる。
+      ```
+      nvim -M error.log
+      ```
+
+      - 読み取り専用にする場合は`-R`オプションを付けるなど。
+      ```
+      vim -R error.log
+      ```
+    READ_ONLY_FILE
+
+    TEST_SCRIPT_FILE_CONTENT = <<~SCRIPT_FILE
+      ---
+      tags: ["neovim"]
+      ---
+      ## Neovim のスクリプト作成
+      ```
+      # 組み込み関数のリスト
+      :help function-list
+      # 組み込み関数の詳細
+      :help vimscript-functions
 
       # 定義へ移動、元のページに戻る
-      - Ctrl+] でそのキーワードの詳細へ移動する
-      - Ctrl+T, Ctrl+O で元の場所に戻る
-
-      ### helpgrep
-      ## neovim のhelp の中を検索する
-      :helpgrep <word>
-
-      ## 次の検索結果に移動するには
-      :cn, :cne, :cnext
-      -> ]q でも移動できる
-    READ_HELP_FILE
-
-    TEST_REGISTERS_FILE_CONTENT = <<~REGISTERS_FILE
-      ---
-      tags: ["neovim", "register", "WIP"]
-      ---
-      ## Registers: Vimnのレジスタについて
-      ### ドキュメント
-          - `:h | registers`など
-
-      ### レジスタの種類
-      - テキストやコマンドを保存する場所
-      - 10種類もある
-      1. 無名レジスタ(The unnamed register "")
-          - 最後に使用されたレジスタ
-          - "でアクセスできる
-
-      2. 番号付きレジスタ(10 numbered registers "0 to "9)
-      3. The small delete register "-
-          - 一行以下の文字列が削除されたときにこのレジスタに文字列が入る
-          - ただし、`x`で文字を消したときは使用されない
-
-      ### WIP
+      ## Ctrl+] でそのキーワードの詳細へ移動する
+      ## Ctrl+T, Ctrl+O で元の場所に戻る
       ```
-      4. 26 named registers "a to "z or "A to "Z
-      5. Three read-only registers ":, "., "%
-      6. Alternate buffer register "#
-      7. The expression register "=
-      8. The selection registers "* and "+
-      9. The black hole register "_
-      10. Last search pattern register "/
+
+      ## スクリプトを実行
       ```
-    REGISTERS_FILE
+      # コマンドラインモードで%lua と打つと、そのバッファがluaで実行される
+      # line() などの組み込みコマンドはvim.fn.line() などとする必要がある
+      :%lua
 
-    TEST_LSP_FILE_CONTENT = <<~LSP_FILE
-      ---
-      tags: ["neovim", "設定"]
-      ---
-      # Neovim LSP: NeovimのLSP設定
-      - ログの確認
-          - `:checkhealth lsp`
-          - LSPが有効なら、最初の方に該当のLSPがActiveというメッセージが出ている
-    LSP_FILE
+      # または-l オプションを付けて実行する
+      nvim -l script.lua
 
-    TEST_TIPS_FILE_CONTENT = <<~TIPS_FILE
-      ---
-      tags: ["neovim", "Tips", "Motion"]
-      ---
-      ## tips
-      `:messages`で過去のメッセージが見れる
+      # スクリプトの作成・デバッグ
+      # -u で設定ファイルを指定して読み込む
+      nvim -u script.lua <filename>
 
-      - グローバル変数vimの中の変数の見方
-      :lua vim.print(vim.<variables>)
-      # 例: vim.pack のパッケージ一覧の見方(WIP)
-      :lua vim.print(vim.pack.get({}, {'name'}))
-
-      - 末尾の半角スペースを消去する
-      `%s/ $//g`
-
-      - undo, redo
-          - undo: u
-          - **redo: <C-R>**
-
-
-      - word-motion: 単語単位の移動
-          - https://vim-jp.org/vimdoc-ja/motion.html#word-motions
-          - `w`だけでなく、`W`や`e`でも移動できる
-
-      - object-motion: オブジェクト単位での移動
-          - https://vim-jp.org/vimdoc-ja/motion.html#object-motions
-          - `)`や`]]`で移動できる
-
-      - 連番の作成
-          - ドキュメント: h | ^a
-              - help | CTRL-A と同じ意味
-      1. 一行ごとに0を置く
-      2. 矩形ビジュアルモード(<C-v>)で、数字を選択する
-      3. g<C-a>で連番になる
-          - 最初から連番だと、次は二の倍数の連番になる
-    TIPS_FILE
-
-    TEST_REACT_FILE_CONTENT = <<~REACT_FILE
-      ---
-      tags: ["Frontend"]
-      ---
-      ## React: フロントエンドライブラリ・UIフレームワーク
-      ### Container / Presentational Component
-      - Container Component
-          - データ取得・状態管理・ビジネスロジック
-          - UIを持たず、Presenterにpropsを渡して描画を委譲する
-
-      - Presentational Component
-          - UIを担当する
-          - propsでデータとコールバックを受け取り、描画するだけ
-
-      - 組み合わせ方
+      # 例
+      ## keymap.lua を読み込んで files.js を編集する
+      nvim -u keymap.lua files.js
       ```
-      # PresenterにContainer Componentを渡さないこと
-      Container
-      └─ Presenter
+
+      - 注意: デフォルトの設定ファイルは読み込まれなくなってしまう
+      - swapfileに関する警告が出るので、swapfile = falseを追加しておくといい
+      ```lua
+      vim.opt.swapfile = false
       ```
-    REACT_FILE
+    SCRIPT_FILE
+
+    TEST_TEXT_OBJECTS_FILE_CONTENT = <<~TEXT_OBJECTS_FILE
+      ---
+      tags: ["neovim", "Normal Mode", "Operator"]
+      ---
+      ## text objects: テキスト操作のためのコマンド
+
+      ### 例
+      #### 単語
+          - ヤンク: `yiw` or `yaw`
+          - 変更: 'ciw' or 'caw'
+          - 削除: 'diw' or 'daw'
+
+      #### 引用符
+          - ヤンク: `yi"` or `ya"`
+          - 変更: `ci"` or `ca"`
+          - 削除: `di"` or `da"`
+
+          - 検索した単語を置き換えるには:
+          `cgn`
+          => `n`と`.`を組み合わせて検索した単語を順次置き換えられる
+
+
+      ### オペレーター
+      - y: ヤンク
+      - c: 変更
+      - d: 削除
+      - v: 選択
+
+      - オペレータ？
+          - gU: この後にオブジェクトが続けば、その範囲のアルファベットが大文字になる
+
+      ### 範囲指定
+      - i: inner - 内側
+      - a: a/around - 外側
+
+      ### オブジェクト
+      - w: word - 一単語
+      - s: sentence - 一行の場合が多い
+      - 引用符、カッコ: 該当の引用符、カッコを指定する
+      - $: 現在のカーソルからその行の行末まで
+      - b: block - ブロックという単位を表す。Rubyのブロックと対応していた。
+      - gn: 最後に使われた検索パターンを前方検索しマッチしたものを選択してビジュアルモードを開始する
+          - n: 検索した単語について前方に移動
+          - N: 検索した単語について後方に移動
+          - ref: https://vim-jp.org/vimdoc-ja/visual.html#gn
+    TEXT_OBJECTS_FILE
+
+    TEST_VIRTUAL_TEXT_FILE_CONTENT = <<~VIRTUAL_TEXT_FILE
+      ---
+      tags: ["neovim"]
+      ---
+      ## Virtual Text: 仮想のテキスト表示
+
+      ### yankする方法
+      ```
+        方法1: :luaでdiagnosticメッセージを取得してレジスタに入れる
+        :lua vim.fn.setreg('+', vim.diagnostic.get(0)[1].message)
+
+        カーソル行のdiagnosticを取得する場合：
+        :lua local d = vim.diagnostic.get(0, {lnum = vim.fn.line('.')-1}); vim.fn.setreg('+', d[1].message)
+
+        方法2: Floating windowを開いてそこからyank
+        :lua vim.diagnostic.open_float()
+
+        方法3: :messages 経由（一時的に表示させる場合）
+        1. :lua print(vim.diagnostic.get(0, {lnum = vim.fn.line('.')-1})[1].message)
+        2. :messages で履歴を確認してコピー
+      ```
+    VIRTUAL_TEXT_FILE
+
+    TEST_SESSION_FILE_CONTENT = <<~SESSION_FILE
+      ---
+      tags: ["Security", "Web", "Session", "Cookie", "考察"]
+      ---
+      ## Web Session Management: セッション管理
+      - MDNのセッション管理が参考になる
+          - https://developer.mozilla.org/ja/docs/Web/Security/Authentication/Session_management
+          - 集中型セッション管理と分散型セッション管理についての記事
+
+      #### 集中型についての考察
+      - セッションデータにおけるKVS導入の是非
+          - KVSを使わずにRDBMSにSessionsテーブルを設ける
+          - Sessionsテーブルの有効期限が切れたレコードはバッチ処理で削除するかDeletedSessionsに移動する
+          - KVSとRDBMSを跨ぐことによるIO処理での遅延を想定
+    SESSION_FILE
 
     TEST_DOCKERFILE_FILE_CONTENT = <<~DOCKERFILE_FILE
       ---
@@ -2693,385 +2812,394 @@ module Memo
         relative_path: 'db/',
         filename: 'sql',
         file_content: TEST_SQL_FILE_CONTENT,
-        tags: []
+        tags: %w[DB SQL]
       },
       {
         target_dir: '/Users/hy/repo/memorandum/memo/',
-        absolute_path: '/Users/hy/repo/memorandum/memo/git/apply.md',
-        parent_directory: '/Users/hy/repo/memorandum/memo/git/',
-        relative_path: 'git/',
-        filename: 'apply',
-        file_content: TEST_APPLY_FILE_CONTENT,
-        tags: %w[CLI git Email Patching]
+        absolute_path: '/Users/hy/repo/memorandum/memo/db/sqlite3/timezone.md',
+        parent_directory: '/Users/hy/repo/memorandum/memo/db/sqlite3/',
+        relative_path: 'db/sqlite3/',
+        filename: 'timezone',
+        file_content: TEST_TIMEZONE_FILE_CONTENT,
+        tags: %w[DB SQL CLI SQLite3 Timezone]
       },
       {
         target_dir: '/Users/hy/repo/memorandum/memo/',
-        absolute_path: '/Users/hy/repo/memorandum/memo/git/commit.md',
+        absolute_path: '/Users/hy/repo/memorandum/memo/git/branch.md',
         parent_directory: '/Users/hy/repo/memorandum/memo/git/',
         relative_path: 'git/',
-        filename: 'commit',
-        file_content: TEST_COMMIT_FILE_CONTENT,
-        tags: ['CLI', 'git', 'Basic Snapshotting']
-      },
-      {
-        target_dir: '/Users/hy/repo/memorandum/memo/',
-        absolute_path: '/Users/hy/repo/memorandum/memo/git/conflict.md',
-        parent_directory: '/Users/hy/repo/memorandum/memo/git/',
-        relative_path: 'git/',
-        filename: 'conflict',
-        file_content: TEST_CONFLICT_FILE_CONTENT,
-        tags: %w[CLI git Conflict]
-      },
-      {
-        target_dir: '/Users/hy/repo/memorandum/memo/',
-        absolute_path: '/Users/hy/repo/memorandum/memo/git/git-tag.md',
-        parent_directory: '/Users/hy/repo/memorandum/memo/git/',
-        relative_path: 'git/',
-        filename: 'git-tag',
-        file_content: TEST_GIT_TAG_FILE_CONTENT,
-        tags: %w[CLI tag]
-      },
-      {
-        target_dir: '/Users/hy/repo/memorandum/memo/',
-        absolute_path: '/Users/hy/repo/memorandum/memo/git/gitignore.md',
-        parent_directory: '/Users/hy/repo/memorandum/memo/git/',
-        relative_path: 'git/',
-        filename: 'gitignore',
-        file_content: TEST_GITIGNORE_FILE_CONTENT,
-        tags: ['git', 'Git Guides', 'Setting']
-      },
-      {
-        target_dir: '/Users/hy/repo/memorandum/memo/',
-        absolute_path: '/Users/hy/repo/memorandum/memo/git/merge.md',
-        parent_directory: '/Users/hy/repo/memorandum/memo/git/',
-        relative_path: 'git/',
-        filename: 'merge',
-        file_content: TEST_MERGE_FILE_CONTENT,
+        filename: 'branch',
+        file_content: TEST_BRANCH_FILE_CONTENT,
         tags: ['CLI', 'git', 'Branching and Merging']
       },
       {
         target_dir: '/Users/hy/repo/memorandum/memo/',
-        absolute_path: '/Users/hy/repo/memorandum/memo/git/pull.md',
+        absolute_path: '/Users/hy/repo/memorandum/memo/git/config.md',
         parent_directory: '/Users/hy/repo/memorandum/memo/git/',
         relative_path: 'git/',
-        filename: 'pull',
-        file_content: TEST_PULL_FILE_CONTENT,
-        tags: ['CLI', 'git', 'Sharing and Updating Projects']
+        filename: 'config',
+        file_content: TEST_CONFIG_FILE_CONTENT,
+        tags: %w[CLI git Setting]
       },
       {
         target_dir: '/Users/hy/repo/memorandum/memo/',
-        absolute_path: '/Users/hy/repo/memorandum/memo/git/rebase.md',
+        absolute_path: '/Users/hy/repo/memorandum/memo/git/diff.md',
         parent_directory: '/Users/hy/repo/memorandum/memo/git/',
         relative_path: 'git/',
-        filename: 'rebase',
-        file_content: TEST_REBASE_FILE_CONTENT,
-        tags: %w[CLI git Patching]
+        filename: 'diff',
+        file_content: TEST_DIFF_FILE_CONTENT,
+        tags: ['CLI', 'git', 'Basic Snapshotting', 'Comparison Version', 'Patching']
       },
       {
         target_dir: '/Users/hy/repo/memorandum/memo/',
-        absolute_path: '/Users/hy/repo/memorandum/memo/git/restore.md',
+        absolute_path: '/Users/hy/repo/memorandum/memo/git/git.md',
         parent_directory: '/Users/hy/repo/memorandum/memo/git/',
         relative_path: 'git/',
-        filename: 'restore',
-        file_content: TEST_RESTORE_FILE_CONTENT,
-        tags: ['CLI', 'git', 'Basic Snapshotting']
+        filename: 'git',
+        file_content: TEST_GIT_FILE_CONTENT,
+        tags: %w[CLI git documentation]
       },
       {
         target_dir: '/Users/hy/repo/memorandum/memo/',
-        absolute_path: '/Users/hy/repo/memorandum/memo/git/switch.md',
+        absolute_path: '/Users/hy/repo/memorandum/memo/git/log.md',
         parent_directory: '/Users/hy/repo/memorandum/memo/git/',
         relative_path: 'git/',
-        filename: 'switch',
-        file_content: TEST_SWITCH_FILE_CONTENT,
+        filename: 'log',
+        file_content: TEST_LOG_FILE_CONTENT,
+        tags: ['CLI', 'git', 'Branching and Merging', 'Inspection Version']
+      },
+      {
+        target_dir: '/Users/hy/repo/memorandum/memo/',
+        absolute_path: '/Users/hy/repo/memorandum/memo/git/old/checkout.md',
+        parent_directory: '/Users/hy/repo/memorandum/memo/git/old/',
+        relative_path: 'git/old/',
+        filename: 'checkout',
+        file_content: TEST_CHECKOUT_FILE_CONTENT,
         tags: ['CLI', 'git', 'Branching and Merging', 'legacy']
       },
       {
         target_dir: '/Users/hy/repo/memorandum/memo/',
-        absolute_path: '/Users/hy/repo/memorandum/memo/gitlab.md',
-        parent_directory: '/Users/hy/repo/memorandum/memo/',
-        relative_path: './',
-        filename: 'gitlab',
-        file_content: TEST_GITLAB_FILE_CONTENT,
-        tags: ['SaaS']
+        absolute_path: '/Users/hy/repo/memorandum/memo/git/push.md',
+        parent_directory: '/Users/hy/repo/memorandum/memo/git/',
+        relative_path: 'git/',
+        filename: 'push',
+        file_content: TEST_PUSH_FILE_CONTENT,
+        tags: ['CLI', 'git', 'Sharing and Updating Projects']
       },
       {
         target_dir: '/Users/hy/repo/memorandum/memo/',
-        absolute_path: '/Users/hy/repo/memorandum/memo/how-to/directory.md',
+        absolute_path: '/Users/hy/repo/memorandum/memo/git/reset.md',
+        parent_directory: '/Users/hy/repo/memorandum/memo/git/',
+        relative_path: 'git/',
+        filename: 'reset',
+        file_content: TEST_RESET_FILE_CONTENT,
+        tags: ['CLI', 'git', 'Basic Snapshotting']
+      },
+      {
+        target_dir: '/Users/hy/repo/memorandum/memo/',
+        absolute_path: '/Users/hy/repo/memorandum/memo/git/rev-parse.md',
+        parent_directory: '/Users/hy/repo/memorandum/memo/git/',
+        relative_path: 'git/',
+        filename: 'rev-parse',
+        file_content: TEST_REV_PARSE_FILE_CONTENT,
+        tags: ['CLI', 'git', 'Plumbing Commands']
+      },
+      {
+        target_dir: '/Users/hy/repo/memorandum/memo/',
+        absolute_path: '/Users/hy/repo/memorandum/memo/git/upstream.md',
+        parent_directory: '/Users/hy/repo/memorandum/memo/git/',
+        relative_path: 'git/',
+        filename: 'upstream',
+        file_content: TEST_UPSTREAM_FILE_CONTENT,
+        tags: ['git', 'Sharing and Updating Projects', 'Branching and Merging', 'Option']
+      },
+      {
+        target_dir: '/Users/hy/repo/memorandum/memo/',
+        absolute_path: '/Users/hy/repo/memorandum/memo/how-to/data-exchanger.md',
         parent_directory: '/Users/hy/repo/memorandum/memo/how-to/',
         relative_path: 'how-to/',
-        filename: 'directory',
-        file_content: TEST_DIRECTORY_FILE_CONTENT,
-        tags: ['How to', 'Directory']
+        filename: 'data-exchanger',
+        file_content: TEST_DATA_EXCHANGER_FILE_CONTENT,
+        tags: ['How to', 'Network']
       },
       {
         target_dir: '/Users/hy/repo/memorandum/memo/',
-        absolute_path: '/Users/hy/repo/memorandum/memo/how-to/random.md',
+        absolute_path: '/Users/hy/repo/memorandum/memo/how-to/line-number.md',
         parent_directory: '/Users/hy/repo/memorandum/memo/how-to/',
         relative_path: 'how-to/',
-        filename: 'random',
-        file_content: TEST_RANDOM_FILE_CONTENT,
-        tags: ['How to', 'Generator']
+        filename: 'line-number',
+        file_content: TEST_LINE_NUMBER_FILE_CONTENT,
+        tags: %w[bash CLI 行数 表示 文字列処理 how-to]
       },
       {
         target_dir: '/Users/hy/repo/memorandum/memo/',
-        absolute_path: '/Users/hy/repo/memorandum/memo/how-to/special-characters.md',
+        absolute_path: '/Users/hy/repo/memorandum/memo/how-to/server.md',
         parent_directory: '/Users/hy/repo/memorandum/memo/how-to/',
         relative_path: 'how-to/',
-        filename: 'special-characters',
-        file_content: TEST_SPECIAL_CHARACTERS_FILE_CONTENT,
-        tags: ['How to', 'Characters', 'Keyboard']
+        filename: 'server',
+        file_content: TEST_SERVER_FILE_CONTENT,
+        tags: ['How to', 'Network']
       },
       {
         target_dir: '/Users/hy/repo/memorandum/memo/',
-        absolute_path: '/Users/hy/repo/memorandum/memo/lang/css/hover.md',
-        parent_directory: '/Users/hy/repo/memorandum/memo/lang/css/',
-        relative_path: 'lang/css/',
-        filename: 'hover',
-        file_content: TEST_HOVER_FILE_CONTENT,
-        tags: %w[CSS 擬似クラス]
+        absolute_path: '/Users/hy/repo/memorandum/memo/lang/awk/awk.md',
+        parent_directory: '/Users/hy/repo/memorandum/memo/lang/awk/',
+        relative_path: 'lang/awk/',
+        filename: 'awk',
+        file_content: TEST_AWK_FILE_CONTENT,
+        tags: %w[bash CLI awk text edit]
       },
       {
         target_dir: '/Users/hy/repo/memorandum/memo/',
-        absolute_path: '/Users/hy/repo/memorandum/memo/lang/java/setup.md',
-        parent_directory: '/Users/hy/repo/memorandum/memo/lang/java/',
-        relative_path: 'lang/java/',
-        filename: 'setup',
-        file_content: TEST_SETUP_FILE_CONTENT,
-        tags: %w[Java Setup]
+        absolute_path: '/Users/hy/repo/memorandum/memo/lang/ebnf.md',
+        parent_directory: '/Users/hy/repo/memorandum/memo/lang/',
+        relative_path: 'lang/',
+        filename: 'ebnf',
+        file_content: TEST_EBNF_FILE_CONTENT,
+        tags: []
       },
       {
         target_dir: '/Users/hy/repo/memorandum/memo/',
-        absolute_path: '/Users/hy/repo/memorandum/memo/lang/javascript/console.md',
+        absolute_path: '/Users/hy/repo/memorandum/memo/lang/javascript/array.md',
         parent_directory: '/Users/hy/repo/memorandum/memo/lang/javascript/',
         relative_path: 'lang/javascript/',
-        filename: 'console',
-        file_content: TEST_CONSOLE_FILE_CONTENT,
-        tags: ['JavaScript', 'Debug', 'I/O']
+        filename: 'array',
+        file_content: TEST_LANG_JAVASCRIPT__FILE_CONTENT,
+        tags: %w[JavaScript 配列 データ構造]
       },
       {
         target_dir: '/Users/hy/repo/memorandum/memo/',
-        absolute_path: '/Users/hy/repo/memorandum/memo/lang/javascript/map.md',
+        absolute_path: '/Users/hy/repo/memorandum/memo/lang/javascript/jsdoc.md',
         parent_directory: '/Users/hy/repo/memorandum/memo/lang/javascript/',
         relative_path: 'lang/javascript/',
-        filename: 'map',
-        file_content: TEST_MAP_FILE_CONTENT,
-        tags: %w[JavaScript 連想配列 データ構造 Notation]
+        filename: 'jsdoc',
+        file_content: TEST_JSDOC_FILE_CONTENT,
+        tags: %w[JavaScript Annotation Notation]
       },
       {
         target_dir: '/Users/hy/repo/memorandum/memo/',
-        absolute_path: '/Users/hy/repo/memorandum/memo/lang/javascript/package-json.md',
+        absolute_path: '/Users/hy/repo/memorandum/memo/lang/javascript/npm.md',
         parent_directory: '/Users/hy/repo/memorandum/memo/lang/javascript/',
         relative_path: 'lang/javascript/',
-        filename: 'package-json',
-        file_content: TEST_PACKAGE_JSON_FILE_CONTENT,
-        tags: ['JavaScript', 'Package Manager', 'Setting']
+        filename: 'npm',
+        file_content: TEST_NPM_FILE_CONTENT,
+        tags: ['JavaScript', 'Package Manager', 'Setting', 'CLI']
       },
       {
         target_dir: '/Users/hy/repo/memorandum/memo/',
-        absolute_path: '/Users/hy/repo/memorandum/memo/lang/lua/lua.md',
-        parent_directory: '/Users/hy/repo/memorandum/memo/lang/lua/',
-        relative_path: 'lang/lua/',
-        filename: 'lua',
-        file_content: TEST_LUA_FILE_CONTENT,
-        tags: ['lua', 'Package Manager', 'Linter', 'Setting', 'Formatter']
+        absolute_path: '/Users/hy/repo/memorandum/memo/lang/javascript/pnpm.md',
+        parent_directory: '/Users/hy/repo/memorandum/memo/lang/javascript/',
+        relative_path: 'lang/javascript/',
+        filename: 'pnpm',
+        file_content: TEST_PNPM_FILE_CONTENT,
+        tags: ['JavaScript', 'Package Manager', 'Setting', 'CLI']
       },
       {
         target_dir: '/Users/hy/repo/memorandum/memo/',
-        absolute_path: '/Users/hy/repo/memorandum/memo/lang/perl/oneliner.md',
-        parent_directory: '/Users/hy/repo/memorandum/memo/lang/perl/',
-        relative_path: 'lang/perl/',
-        filename: 'oneliner',
-        file_content: TEST_ONELINER_FILE_CONTENT,
-        tags: %w[perl oneliner 表示 edit substitute regex]
+        absolute_path: '/Users/hy/repo/memorandum/memo/lang/naming-convention.md',
+        parent_directory: '/Users/hy/repo/memorandum/memo/lang/',
+        relative_path: 'lang/',
+        filename: 'naming-convention',
+        file_content: TEST_NAMING_CONVENTION_FILE_CONTENT,
+        tags: %w[命名規則 引数]
       },
       {
         target_dir: '/Users/hy/repo/memorandum/memo/',
-        absolute_path: '/Users/hy/repo/memorandum/memo/lang/ruby/arguments.md',
+        absolute_path: '/Users/hy/repo/memorandum/memo/lang/python/uv.md',
+        parent_directory: '/Users/hy/repo/memorandum/memo/lang/python/',
+        relative_path: 'lang/python/',
+        filename: 'uv',
+        file_content: TEST_UV_FILE_CONTENT,
+        tags: ['CLI', 'Python', 'Package Manager', 'Project Manager']
+      },
+      {
+        target_dir: '/Users/hy/repo/memorandum/memo/',
+        absolute_path: '/Users/hy/repo/memorandum/memo/lang/ruby/array.md',
         parent_directory: '/Users/hy/repo/memorandum/memo/lang/ruby/',
         relative_path: 'lang/ruby/',
-        filename: 'arguments',
-        file_content: TEST_ARGUMENTS_FILE_CONTENT,
-        tags: %w[Ruby 引数 TODO]
+        filename: 'array',
+        file_content: TEST_LANG_RUBY__FILE_CONTENT,
+        tags: %w[Ruby 配列 Creation Concatenation データ構造]
       },
       {
         target_dir: '/Users/hy/repo/memorandum/memo/',
-        absolute_path: '/Users/hy/repo/memorandum/memo/lang/ruby/assignment.md',
+        absolute_path: '/Users/hy/repo/memorandum/memo/lang/ruby/bit.md',
         parent_directory: '/Users/hy/repo/memorandum/memo/lang/ruby/',
         relative_path: 'lang/ruby/',
-        filename: 'assignment',
-        file_content: TEST_ASSIGNMENT_FILE_CONTENT,
-        tags: %w[Ruby 配列 演算子式 初期化]
+        filename: 'bit',
+        file_content: TEST_BIT_FILE_CONTENT,
+        tags: %w[Ruby ビット演算]
       },
       {
         target_dir: '/Users/hy/repo/memorandum/memo/',
-        absolute_path: '/Users/hy/repo/memorandum/memo/lang/ruby/bundle.md',
+        absolute_path: '/Users/hy/repo/memorandum/memo/lang/ruby/class.md',
         parent_directory: '/Users/hy/repo/memorandum/memo/lang/ruby/',
         relative_path: 'lang/ruby/',
-        filename: 'bundle',
-        file_content: TEST_BUNDLE_FILE_CONTENT,
-        tags: ['CLI', 'Ruby', 'Project Manager', 'Dependency Management']
+        filename: 'class',
+        file_content: TEST_CLASS_FILE_CONTENT,
+        tags: %w[Ruby memo-summary]
       },
       {
         target_dir: '/Users/hy/repo/memorandum/memo/',
-        absolute_path: '/Users/hy/repo/memorandum/memo/lang/ruby/compare.md',
+        absolute_path: '/Users/hy/repo/memorandum/memo/lang/ruby/gem.md',
         parent_directory: '/Users/hy/repo/memorandum/memo/lang/ruby/',
         relative_path: 'lang/ruby/',
-        filename: 'compare',
-        file_content: TEST_COMPARE_FILE_CONTENT,
-        tags: %w[Ruby 比較]
+        filename: 'gem',
+        file_content: TEST_GEM_FILE_CONTENT,
+        tags: ['CLI', 'Ruby', 'Package Manager']
       },
       {
         target_dir: '/Users/hy/repo/memorandum/memo/',
-        absolute_path: '/Users/hy/repo/memorandum/memo/lang/ruby/index.md',
+        absolute_path: '/Users/hy/repo/memorandum/memo/lang/ruby/minitest.md',
         parent_directory: '/Users/hy/repo/memorandum/memo/lang/ruby/',
         relative_path: 'lang/ruby/',
-        filename: 'index',
-        file_content: TEST_INDEX_FILE_CONTENT,
-        tags: %w[Ruby Idiom]
+        filename: 'minitest',
+        file_content: TEST_MINITEST_FILE_CONTENT,
+        tags: ['Ruby', 'Testing Framework']
       },
       {
         target_dir: '/Users/hy/repo/memorandum/memo/',
-        absolute_path: '/Users/hy/repo/memorandum/memo/lang/ruby/module.md',
+        absolute_path: '/Users/hy/repo/memorandum/memo/lang/ruby/print.md',
         parent_directory: '/Users/hy/repo/memorandum/memo/lang/ruby/',
         relative_path: 'lang/ruby/',
-        filename: 'module',
-        file_content: TEST_MODULE_FILE_CONTENT,
-        tags: %w[Ruby TODO]
+        filename: 'print',
+        file_content: TEST_PRINT_FILE_CONTENT,
+        tags: %w[Ruby print 配列 比較 標準出力]
       },
       {
         target_dir: '/Users/hy/repo/memorandum/memo/',
-        absolute_path: '/Users/hy/repo/memorandum/memo/lang/ruby/rake.md',
+        absolute_path: '/Users/hy/repo/memorandum/memo/lang/ruby/ri.md',
         parent_directory: '/Users/hy/repo/memorandum/memo/lang/ruby/',
         relative_path: 'lang/ruby/',
-        filename: 'rake',
-        file_content: TEST_RAKE_FILE_CONTENT,
-        tags: ['Ruby', 'Task Runner']
-      },
-      {
-        target_dir: '/Users/hy/repo/memorandum/memo/',
-        absolute_path: '/Users/hy/repo/memorandum/memo/lang/ruby/ruby.md',
-        parent_directory: '/Users/hy/repo/memorandum/memo/lang/ruby/',
-        relative_path: 'lang/ruby/',
-        filename: 'ruby',
-        file_content: TEST_RUBY_FILE_CONTENT,
+        filename: 'ri',
+        file_content: TEST_RI_FILE_CONTENT,
         tags: %w[Ruby CLI documentation]
       },
       {
         target_dir: '/Users/hy/repo/memorandum/memo/',
-        absolute_path: '/Users/hy/repo/memorandum/memo/lang/ruby/string.md',
+        absolute_path: '/Users/hy/repo/memorandum/memo/lang/ruby/setup.md',
         parent_directory: '/Users/hy/repo/memorandum/memo/lang/ruby/',
         relative_path: 'lang/ruby/',
-        filename: 'string',
-        file_content: TEST_STRING_FILE_CONTENT,
-        tags: %w[Ruby string Creation Concatenation データ構造]
+        filename: 'setup',
+        file_content: TEST_SETUP_FILE_CONTENT,
+        tags: %w[Ruby setup]
       },
       {
         target_dir: '/Users/hy/repo/memorandum/memo/',
-        absolute_path: '/Users/hy/repo/memorandum/memo/lang/ruby/type-check.md',
+        absolute_path: '/Users/hy/repo/memorandum/memo/lang/ruby/struct.md',
         parent_directory: '/Users/hy/repo/memorandum/memo/lang/ruby/',
         relative_path: 'lang/ruby/',
-        filename: 'type-check',
-        file_content: TEST_TYPE_CHECK_FILE_CONTENT,
-        tags: %w[Ruby 型検査]
+        filename: 'struct',
+        file_content: TEST_STRUCT_FILE_CONTENT,
+        tags: %w[Ruby 連想配列 構造体 データ構造 値オブジェクト]
       },
       {
         target_dir: '/Users/hy/repo/memorandum/memo/',
-        absolute_path: '/Users/hy/repo/memorandum/memo/lang/test-assertion.md',
-        parent_directory: '/Users/hy/repo/memorandum/memo/lang/',
-        relative_path: 'lang/',
-        filename: 'test-assertion',
-        file_content: TEST_TEST_ASSERTION_FILE_CONTENT,
-        tags: ['テストコード']
+        absolute_path: '/Users/hy/repo/memorandum/memo/lang/ruby/yard.md',
+        parent_directory: '/Users/hy/repo/memorandum/memo/lang/ruby/',
+        relative_path: 'lang/ruby/',
+        filename: 'yard',
+        file_content: TEST_YARD_FILE_CONTENT,
+        tags: ['Ruby', 'Generate documentation']
       },
       {
         target_dir: '/Users/hy/repo/memorandum/memo/',
-        absolute_path: '/Users/hy/repo/memorandum/memo/meta/format.md',
-        parent_directory: '/Users/hy/repo/memorandum/memo/meta/',
-        relative_path: 'meta/',
-        filename: 'format',
-        file_content: TEST_FORMAT_FILE_CONTENT,
-        tags: %w[meta format]
-      },
-      {
-        target_dir: '/Users/hy/repo/memorandum/memo/',
-        absolute_path: '/Users/hy/repo/memorandum/memo/neovim/buffer.md',
-        parent_directory: '/Users/hy/repo/memorandum/memo/neovim/',
-        relative_path: 'neovim/',
-        filename: 'buffer',
-        file_content: TEST_BUFFER_FILE_CONTENT,
-        tags: ['neovim', 'buffer', 'Command Line Mode']
-      },
-      {
-        target_dir: '/Users/hy/repo/memorandum/memo/',
-        absolute_path: '/Users/hy/repo/memorandum/memo/neovim/commenting.md',
-        parent_directory: '/Users/hy/repo/memorandum/memo/neovim/',
-        relative_path: 'neovim/',
-        filename: 'commenting',
-        file_content: TEST_COMMENTING_FILE_CONTENT,
-        tags: ['neovim', 'Comment Out', 'documentation']
-      },
-      {
-        target_dir: '/Users/hy/repo/memorandum/memo/',
-        absolute_path: '/Users/hy/repo/memorandum/memo/neovim/plugin/neo-tree.md',
-        parent_directory: '/Users/hy/repo/memorandum/memo/neovim/plugin/',
-        relative_path: 'neovim/plugin/',
-        filename: 'neo-tree',
-        file_content: TEST_NEO_TREE_FILE_CONTENT,
-        tags: %w[neovim plugin documentation]
-      },
-      {
-        target_dir: '/Users/hy/repo/memorandum/memo/',
-        absolute_path: '/Users/hy/repo/memorandum/memo/neovim/plugin/nvim-surround.md',
-        parent_directory: '/Users/hy/repo/memorandum/memo/neovim/plugin/',
-        relative_path: 'neovim/plugin/',
-        filename: 'nvim-surround',
-        file_content: TEST_NVIM_SURROUND_FILE_CONTENT,
-        tags: ['neovim', 'plugin', 'Operator', 'Normal Mode', 'documentation']
-      },
-      {
-        target_dir: '/Users/hy/repo/memorandum/memo/',
-        absolute_path: '/Users/hy/repo/memorandum/memo/neovim/read-help.md',
-        parent_directory: '/Users/hy/repo/memorandum/memo/neovim/',
-        relative_path: 'neovim/',
-        filename: 'read-help',
-        file_content: TEST_READ_HELP_FILE_CONTENT,
-        tags: %w[neovim documentation]
-      },
-      {
-        target_dir: '/Users/hy/repo/memorandum/memo/',
-        absolute_path: '/Users/hy/repo/memorandum/memo/neovim/registers.md',
-        parent_directory: '/Users/hy/repo/memorandum/memo/neovim/',
-        relative_path: 'neovim/',
-        filename: 'registers',
-        file_content: TEST_REGISTERS_FILE_CONTENT,
-        tags: %w[neovim register WIP]
-      },
-      {
-        target_dir: '/Users/hy/repo/memorandum/memo/',
-        absolute_path: '/Users/hy/repo/memorandum/memo/neovim/setting/lsp.md',
-        parent_directory: '/Users/hy/repo/memorandum/memo/neovim/setting/',
-        relative_path: 'neovim/setting/',
-        filename: 'lsp',
-        file_content: TEST_LSP_FILE_CONTENT,
-        tags: %w[neovim 設定]
-      },
-      {
-        target_dir: '/Users/hy/repo/memorandum/memo/',
-        absolute_path: '/Users/hy/repo/memorandum/memo/neovim/tips.md',
-        parent_directory: '/Users/hy/repo/memorandum/memo/neovim/',
-        relative_path: 'neovim/',
-        filename: 'tips',
-        file_content: TEST_TIPS_FILE_CONTENT,
-        tags: %w[neovim Tips Motion]
-      },
-      {
-        target_dir: '/Users/hy/repo/memorandum/memo/',
-        absolute_path: '/Users/hy/repo/memorandum/memo/react.md',
+        absolute_path: '/Users/hy/repo/memorandum/memo/markdown.md',
         parent_directory: '/Users/hy/repo/memorandum/memo/',
         relative_path: './',
-        filename: 'react',
-        file_content: TEST_REACT_FILE_CONTENT,
-        tags: ['Frontend']
+        filename: 'markdown',
+        file_content: TEST_MARKDOWN_FILE_CONTENT,
+        tags: ['記法']
+      },
+      {
+        target_dir: '/Users/hy/repo/memorandum/memo/',
+        absolute_path: '/Users/hy/repo/memorandum/memo/meta/memo-summary.md',
+        parent_directory: '/Users/hy/repo/memorandum/memo/meta/',
+        relative_path: 'meta/',
+        filename: 'memo-summary',
+        file_content: TEST_MEMO_SUMMARY_FILE_CONTENT,
+        tags: %w[meta summary]
+      },
+      {
+        target_dir: '/Users/hy/repo/memorandum/memo/',
+        absolute_path: '/Users/hy/repo/memorandum/memo/neovim/command.md',
+        parent_directory: '/Users/hy/repo/memorandum/memo/neovim/',
+        relative_path: 'neovim/',
+        filename: 'command',
+        file_content: TEST_COMMAND_FILE_CONTENT,
+        tags: ['neovim', 'Command Line Mode']
+      },
+      {
+        target_dir: '/Users/hy/repo/memorandum/memo/',
+        absolute_path: '/Users/hy/repo/memorandum/memo/neovim/keymap.md',
+        parent_directory: '/Users/hy/repo/memorandum/memo/neovim/',
+        relative_path: 'neovim/',
+        filename: 'keymap',
+        file_content: TEST_KEYMAP_FILE_CONTENT,
+        tags: %w[neovim keymapping]
+      },
+      {
+        target_dir: '/Users/hy/repo/memorandum/memo/',
+        absolute_path: '/Users/hy/repo/memorandum/memo/neovim/plugin/netrw.md',
+        parent_directory: '/Users/hy/repo/memorandum/memo/neovim/plugin/',
+        relative_path: 'neovim/plugin/',
+        filename: 'netrw',
+        file_content: TEST_NETRW_FILE_CONTENT,
+        tags: %w[neovim plugin builtin]
+      },
+      {
+        target_dir: '/Users/hy/repo/memorandum/memo/',
+        absolute_path: '/Users/hy/repo/memorandum/memo/neovim/plugin/vim-pack.md',
+        parent_directory: '/Users/hy/repo/memorandum/memo/neovim/plugin/',
+        relative_path: 'neovim/plugin/',
+        filename: 'vim-pack',
+        file_content: TEST_VIM_PACK_FILE_CONTENT,
+        tags: %w[neovim plugin builtin documentation]
+      },
+      {
+        target_dir: '/Users/hy/repo/memorandum/memo/',
+        absolute_path: '/Users/hy/repo/memorandum/memo/neovim/read-only.md',
+        parent_directory: '/Users/hy/repo/memorandum/memo/neovim/',
+        relative_path: 'neovim/',
+        filename: 'read-only',
+        file_content: TEST_READ_ONLY_FILE_CONTENT,
+        tags: %w[neovim read-only]
+      },
+      {
+        target_dir: '/Users/hy/repo/memorandum/memo/',
+        absolute_path: '/Users/hy/repo/memorandum/memo/neovim/script.md',
+        parent_directory: '/Users/hy/repo/memorandum/memo/neovim/',
+        relative_path: 'neovim/',
+        filename: 'script',
+        file_content: TEST_SCRIPT_FILE_CONTENT,
+        tags: ['neovim']
+      },
+      {
+        target_dir: '/Users/hy/repo/memorandum/memo/',
+        absolute_path: '/Users/hy/repo/memorandum/memo/neovim/text-objects.md',
+        parent_directory: '/Users/hy/repo/memorandum/memo/neovim/',
+        relative_path: 'neovim/',
+        filename: 'text-objects',
+        file_content: TEST_TEXT_OBJECTS_FILE_CONTENT,
+        tags: ['neovim', 'Normal Mode', 'Operator']
+      },
+      {
+        target_dir: '/Users/hy/repo/memorandum/memo/',
+        absolute_path: '/Users/hy/repo/memorandum/memo/neovim/virtual-text.md',
+        parent_directory: '/Users/hy/repo/memorandum/memo/neovim/',
+        relative_path: 'neovim/',
+        filename: 'virtual-text',
+        file_content: TEST_VIRTUAL_TEXT_FILE_CONTENT,
+        tags: ['neovim']
+      },
+      {
+        target_dir: '/Users/hy/repo/memorandum/memo/',
+        absolute_path: '/Users/hy/repo/memorandum/memo/security/web/session.md',
+        parent_directory: '/Users/hy/repo/memorandum/memo/security/web/',
+        relative_path: 'security/web/',
+        filename: 'session',
+        file_content: TEST_SESSION_FILE_CONTENT,
+        tags: %w[Security Web Session Cookie 考察]
       },
       {
         target_dir: '/Users/hy/repo/memorandum/memo/',
