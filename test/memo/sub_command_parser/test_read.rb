@@ -35,20 +35,19 @@ class TestSubCommandParserRead < Minitest::Test
         end
 
         it '引数が一つ存在する場合は、文字列として解釈する' do
-          argv = 'foo'
+          argv = %w[foo]
 
-          actual = @scp.execute(argv: [argv])
+          actual = @scp.execute(argv: argv)
 
-          _(actual).must_equal({ @cmd => argv })
+          _(actual).must_equal({ @cmd => argv.first })
         end
 
         it '引数が二つ存在する場合は、エラーメッセージを表示する' do
-          argv1 = 'foo'
-          argv2 = 'bar'
+          argv = %w[foo bar]
 
           actual, = capture_io do
             exception = assert_raises(SystemExit) do
-              @scp.execute(argv: [argv1, argv2])
+              @scp.execute(argv: argv)
             end
 
             _(exception.status).must_equal(2)

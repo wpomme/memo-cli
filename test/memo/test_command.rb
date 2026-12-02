@@ -16,7 +16,7 @@ class TestCommand < Minitest::Test
           end
         end
 
-        assert_equal 1, calls.size
+        _(calls.size).must_equal(1)
       end
     end
   end

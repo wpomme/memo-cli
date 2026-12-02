@@ -13,7 +13,15 @@ class TestSubCommand < Minitest::Test
 
     describe '引数による分類' do
       it '引数がない場合はヘルプメッセージを表示する' do
-        skip 'TODO'
+        argv = [nil]
+
+        actual, = capture_io do
+          assert_raises(SystemExit) do
+            @scp.execute(argv)
+          end
+        end
+
+        _(actual).must_equal(GENERAL)
       end
 
       describe '第一引数がサブコマンドではない場合' do
@@ -26,7 +34,19 @@ class TestSubCommand < Minitest::Test
         end
 
         it '第二引数も存在する場合は、エラーメッセージを表示する' do
-          skip 'TODO'
+          argv = %w[foo bar]
+
+          actual, = capture_io do
+            exception = assert_raises(SystemExit) do
+              @scp.execute(argv)
+            end
+
+            _(exception.status).must_equal(2)
+          end
+
+          expected = TOO_MANY_ARGS.gsub('CLI', 'read')
+
+          _(actual).must_equal(expected)
         end
       end
     end
