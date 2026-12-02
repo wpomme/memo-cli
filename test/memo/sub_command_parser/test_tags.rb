@@ -25,16 +25,15 @@ class TestSubCommandParserTags < Minitest::Test
       end
 
       describe '#execute' do
+        argv = 'tags'
+
         it 'tagsのみの場合は、tags: trueを返す' do
-          argv = %w[tags]
+          actual = @scp.execute(argv: [argv])
 
-          actual = @scp.execute(argv: argv)
-
-          _(actual).must_equal({ 'tags' => true })
+          _(actual).must_equal({ argv => true })
         end
 
         it '特定のオプションを受け取った場合は、それに対応するシンボルを返す' do
-          argv = 'tags'
           option_hash = {
             '-e' => :empty,
             '--empty' => :empty,
@@ -53,7 +52,6 @@ class TestSubCommandParserTags < Minitest::Test
         end
 
         it '-h, --helpを受け取った場合は、ヘルプメッセージを出力して正常終了する' do
-          argv = 'tags'
           options = ['-h', '--help']
 
           args = options.map { |opt| [argv, opt] }
@@ -73,7 +71,6 @@ class TestSubCommandParserTags < Minitest::Test
         end
 
         it '最初にヘルプを示すオプションを取った場合は、他のオプションを取ってもヘルプメッセージを出力して正常終了する' do
-          argv = 'tags'
           options = ['-hn', '--help -n', '-he']
 
           args = options.map { |opt| [argv, opt] }
@@ -93,39 +90,37 @@ class TestSubCommandParserTags < Minitest::Test
         end
 
         it '登録されていないオプションが入力された場合は、エラーメッセージを返す' do
-          skip 'TODO: OptionParser::InvalidOptionではなく、Minitestのcommand failedの例外が送出されてしまっている'
-          argv = 'tags'
           option = '-z'
 
           out, = capture_io do
+            # NOTE: OptionParser::InvalidOptionではなく、Minitestのcommand failedの例外が送出されてしまっている'
             assert_raises(Exception) do
               @scp.execute(argv: [argv, option])
             end
           end
 
-          _(out).wont_be_empty
+          _(out).must_include(UNKNOWN_OPTION)
         end
 
-        # TODO: 全通りについてテストする
         it 'オプションを同時に指定した場合は、エラーを返す' do
-          argv = %w[tags -nc]
+          options = %w[-nc -ce -en -nce]
 
-          actual, = capture_io do
-            exception = assert_raises(SystemExit) do
-              @scp.execute(argv: argv)
+          options.each do |option|
+            actual, = capture_io do
+              exception = assert_raises(SystemExit) do
+                @scp.execute(argv: [argv, option])
+              end
+
+              _(exception.status).must_equal(2)
             end
 
-            _(exception.status).must_equal(2)
+            expected = TOO_MANY_OPTIONS.gsub('CLI', argv)
+
+            _(actual).must_equal(expected)
           end
-
-          expected = TOO_MANY_OPTIONS.gsub('CLI', 'tags')
-
-          _(actual).must_equal(expected)
         end
 
         it '引数が二つ以上ある場合は、エラーメッセージを表示する' do
-          argv = 'tags'
-
           actual, = capture_io do
             exception = assert_raises(SystemExit) do
               @scp.execute(argv: [argv, '-n', '-c'])

@@ -3,20 +3,25 @@
 class TestCommand < Minitest::Test
   describe 'Command' do
     describe '#execute' do
-      it 'dirsを受け取ったら、Memo::View::Dirs#executeを呼び出すこと' do
+      it 'サブコマンドを受け取ったら、Memo::View::{sub_command}#executeを呼び出すこと' do
         cmd = Memo::Command.new
+        # Viewを持たないHelpは除く
+        target_cmds = Memo::SubCommand::SUB_COMMAND_DISPATCH.keys.filter { |c| c == 'Help' }
 
-        calls = []
-        fake_dirs = Object.new
-        fake_dirs.define_singleton_method(:execute) { |**_| calls << true }
+        target_cmds.each do |target_cmd|
+          calls = []
+          spy_meth = Object.new
+          spy_meth.define_singleton_method(:execute) { |**_| calls << true }
 
-        Memo::View::Dirs.stub(:new, fake_dirs) do
-          capture_io do
-            cmd.execute(['dirs'])
+          klass = Object.const_get("Memo::View::#{target_cmd}")
+          klass.stub(:new, spy_meth) do
+            capture_io do
+              cmd.execute([target_cmd.downcase])
+            end
           end
-        end
 
-        _(calls.size).must_equal(1)
+          _(calls.size).must_equal(1)
+        end
       end
     end
   end

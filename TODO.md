@@ -30,6 +30,5 @@ git grep "skip 'TODO'"
 - SubCommandParser
     - [ ]: help
     - [ ]: list
-    - [i]: tags => あと二つ
 - View
     - [i]: read => あと一つ
