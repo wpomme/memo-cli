@@ -3,17 +3,12 @@
 $LOAD_PATH.unshift File.expand_path('../lib', __dir__)
 require 'memo'
 require_relative 'mock_seeds'
+require_relative 'dirs_helper'
 require 'fileutils'
 
 class TestMemoDataCreator
   def initialize
-    this_repo_dir = File.expand_path('../', __dir__)
-    mock_target_dirs = [File.join(this_repo_dir, '/mock-data/')].concat(Memo::Config.target_dirs)
-    @target_dir_hash = mock_target_dirs.map.with_index(1).to_h do |target_dir, index|
-      basename = File.basename(target_dir)
-      [target_dir, File.join(this_repo_dir, '/var/', "test#{index}-#{basename}")]
-    end
-
+    @target_dir_hash = MemoTestDirs.build_target_dir_hash
     @test_target_dirs = @target_dir_hash.values
   end
 

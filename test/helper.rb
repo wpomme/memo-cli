@@ -3,6 +3,7 @@
 $LOAD_PATH.unshift File.expand_path('../lib', __dir__)
 require 'memo'
 require_relative 'mock_seeds'
+require_relative 'dirs_helper'
 
 require 'minitest/autorun'
 require 'minitest/spec'
@@ -32,19 +33,12 @@ end
 module MemoLifecycleHooks
   def setup
     super
-    # TODO: test_memo_data_creatorのnewと共用にする。ロジックが同じで、片方を変更すると、テストが失敗するため
-    this_repo_dir = File.expand_path('../', __dir__)
-    mock_target_dir = File.join(this_repo_dir, '/mock-data/')
-    mock_target_dirs = [mock_target_dir].concat(Memo::Config.target_dirs)
-    @target_dir_hash = mock_target_dirs.map.with_index(1).to_h do |target_dir, index|
-      basename = File.basename(target_dir)
-      [target_dir, File.join(this_repo_dir, '/var/', "test#{index}-#{basename}")]
-    end
+    @target_dir_hash = MemoTestDirs.build_target_dir_hash
 
     @orig_target_dirs = @target_dir_hash.keys
     @test_target_dirs = @target_dir_hash.values
 
-    @test_mock_target_dir = @target_dir_hash[mock_target_dir]
+    @test_mock_target_dir = @target_dir_hash[MemoTestDirs.mock_target_dir]
     @test_mock_dir = 'mock-dir/'
     @mock_filename = 'mock-file'
     @mock_duplicated_filename = 'mock-dup-file'
