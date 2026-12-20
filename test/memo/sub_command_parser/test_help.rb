@@ -34,24 +34,19 @@ class TestSubCommandParserHelp < Minitest::Test
         _(actual).must_equal(GENERAL)
       end
 
-      it 'help tagsの場合はTAGS_DETAILを表示して終了する' do
-        actual, = capture_io do
-          assert_raises(SystemExit) do
-            @scp.execute(argv: ['tags'])
+      it 'helpの後にサブコマンドやそのショートオプションを取る場合は、それに該当するメッセージを表示する' do
+        table = Memo::SubCommand::SUB_COMMAND_DISPATCH
+
+        table.keys.flatten.each do |key|
+          actual, = capture_io do
+            assert_raises(SystemExit) do
+              @scp.execute(argv: [key])
+            end
           end
+
+          message = Object.const_get("Memo::HelpMessage::#{table[key].upcase}_DETAIL")
+          _(actual).must_equal(message)
         end
-
-        _(actual).must_equal(TAGS_DETAIL)
-      end
-
-      it 'help readの場合はREAD_DETAILを表示して終了する' do
-        actual, = capture_io do
-          assert_raises(SystemExit) do
-            @scp.execute(argv: ['read'])
-          end
-        end
-
-        _(actual).must_equal(READ_DETAIL)
       end
     end
   end

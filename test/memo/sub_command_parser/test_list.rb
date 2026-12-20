@@ -34,18 +34,18 @@ class TestSubCommandParserList < Minitest::Test
           _(actual).must_equal({ 'list' => 'foo' })
         end
 
-        it '引数が32文字なら、list:の値にその文字列を返す' do
-          arg = 'あ' * 32
+        it '引数が64文字なら、list:の値にその文字列を返す' do
+          arg = 'あ' * Memo::SubCommandParser::List::ARGV_SIZE
 
           actual = @scp.execute(argv: [arg])
 
           _(actual).must_equal({ 'list' => arg })
         end
 
-        it '引数が33文字なら、エラーメッセージを返す' do
+        it '引数が65文字なら、エラーメッセージを返す' do
           actual, = capture_io do
             exception = assert_raises(SystemExit) do
-              @scp.execute(argv: ['あ' * 33])
+              @scp.execute(argv: ['あ' * (Memo::SubCommandParser::List::ARGV_SIZE + 1)])
             end
 
             _(exception.status).must_equal(2)

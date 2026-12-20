@@ -63,6 +63,7 @@ namespace :e2e do
     sh 'bundle exec exe/memo tags -n > /dev/null'
     sh 'bundle exec exe/memo tags -e > /dev/null'
     sh 'bundle exec exe/memo tags -c > /dev/null'
+    # 機能していないかもしれない
     sh 'bundle exec exe/memo tags foo 2>&1 > /dev/null || true'
   end
 
