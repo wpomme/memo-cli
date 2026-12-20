@@ -7,7 +7,7 @@ gemspec
 
 group :production do
   gem 'rainbow', '~>3.1.1'
-  gem 'sequel', '~> 5.109'
+  gem 'sequel', '~> 5.110'
   gem 'sqlite3', '~> 2.9'
 end
 

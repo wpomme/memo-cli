@@ -8,27 +8,20 @@
     - その他、APIドキュメントを充実させるなど
         - 契約プログラミングを取り入れる
 
-- TODO, skipを確認して、必要なら修正する
+- テストコード進捗表(残り)
+- SubCommandParser
+    - [ ]: help
+    - [ ]: list
+- View
+    - [i]: read => あと一つ
+
+- TODO, skipを確認して、必要なら修正する。後回しでもいいものは後回しにする
     - 次のコマンドで引っかかるものが対象
 ```bash
 git grep 'TODO: '
 git grep "skip 'TODO'"
 ```
 
-- test/helperを分割する
-    - 少なくとも、require部分とhooks部分に分ける
-- git push前のhooksを作成する
-
 - その他、細々としたタスク
     - メソッドの可視性の調査 => 変更、オブジェクトについて、必要なものはfreezeする
     - Minitest::Testを継承しているクラス名がタイポしていないかどうかを確認する
-
-### 残タスク・テストコードの進捗表(残り)
-- loader
-    - [ ]: directory_loader
-    - [ ]: file_loader
-- SubCommandParser
-    - [ ]: help
-    - [ ]: list
-- View
-    - [i]: read => あと一つ

@@ -13,6 +13,9 @@
     - View, Command, SubCommand, SubCommandParser
 - rdocにより生成されるドキュメントを整理する
 
+## テストコード
+- 時間がかかっているテストコードなど、上手くいっていないテストコードを選別して改良・削除する
+
 ## 機能追加
 - 各メモファイルのfront matterにcreated_at, updated_atを挿入する
     - bashと組み合わせてスクリプトのように作成してもいい
