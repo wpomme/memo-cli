@@ -3,11 +3,11 @@
 - rubocopのメトリクスによるリファクタリングを行う
 - memo.rbのrequire_relativeを簡単にする
     - ディレクトリごとにincludeできそう
-- 次のクラスのexecuteを特異メソッドにする
-    - View, Command, SubCommand, SubCommandParser
 - rdocにより生成されるドキュメントを整理する
 - view_model/common.rb => view_model/view_model.rbにしたい
 - architecture.mdにUMLのクラス図を書いてもいいかも
+- パッケージのRainbowを使わないようにしてもいいかも
+- Rubyのランタイムについて、3系でも動くかどうか見てみる
 
 ## テストコード
 - 時間がかかっているテストコードなど、上手くいっていないテストコードを選別して改良・削除する
