@@ -24,7 +24,7 @@ module Memo
       print_prompt(title: title, choice_keys: choice_keys)
 
       begin
-        input = gets.chomp.to_i
+        input = $stdin.gets&.chomp.to_i
 
         if input.between?(1, choices.length)
           choices[choice_keys[input - 1]]

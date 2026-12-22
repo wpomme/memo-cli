@@ -44,18 +44,19 @@ class TestViewRead < Minitest::Test
       end
 
       it 'ファイルが複数件と一致するとき、どのファイルを表示するかのプロンプトを表示し、選択したファイルを全文表示する' do
-        skip 'TODO'
         word = @mock_duplicated_filename
 
         count = 2
 
-        # 最後の方を選択する
-        $stdin = StringIO.new("#{count}\n")
+        # actualとexpectedの入力を用意する
+        $stdin = StringIO.new("#{count}\n#{count}\n")
         actual, = capture_io do
           @view.execute(word: word)
         end
 
-        expected = @vw.execute(word)
+        expected, = capture_io do
+          puts @vw.execute(word)
+        end
 
         _(actual).must_equal(expected)
       ensure
