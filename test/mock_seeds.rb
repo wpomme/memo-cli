@@ -116,7 +116,7 @@ module Memo
           `Cmd + Shift + P`
     CHROME_FILE
 
-    TEST_BUILTIN_FILE_CONTENT = <<~BUILTIN_FILE
+    TEST_CLI_CORE_BUILTIN__FILE_CONTENT = <<~CLI_CORE_BUILTIN__FILE
       ---
       tags: ["bash", "CLI", "builtin", "Command inspection"]
       ---
@@ -124,7 +124,7 @@ module Memo
       - 組み込みだと正常終了し、何も帰ってこない
       - それ以外だと何かが帰ってくる
       - cdがカスタマイズされてないかどうかを調べたりするのに使うらしい
-    BUILTIN_FILE
+    CLI_CORE_BUILTIN__FILE
 
     TEST_HASH_FILE_CONTENT = <<~HASH_FILE
       ---
@@ -956,7 +956,7 @@ module Memo
       ```
     EBNF_FILE
 
-    TEST_LANG_JAVASCRIPT__FILE_CONTENT = <<~LANG_JAVASCRIPT__FILE
+    TEST_ARRAY_FILE_CONTENT = <<~ARRAY_FILE
       ---
       tags: ["JavaScript", "配列", "データ構造"]
       ---
@@ -968,7 +968,7 @@ module Memo
       # 配列の内、最後だけを取り除く場合slice() が使える
       arr.slice(0, -1)
       ```
-    LANG_JAVASCRIPT__FILE
+    ARRAY_FILE
 
     TEST_JSDOC_FILE_CONTENT = <<~JSDOC_FILE.freeze
       ---
@@ -1087,403 +1087,322 @@ module Memo
           - 慣用上、JavaやPythonで使われる
     NAMING_CONVENTION_FILE
 
-    TEST_UV_FILE_CONTENT = <<~UV_FILE
+    TEST_LANG_PYTHON__FILE_CONTENT = <<~LANG_PYTHON__FILE
       ---
-      tags: ["CLI", "Python", "Package Manager", "Project Manager"]
+      tags: ["Python", "for文", "tips"]
       ---
-      ## uv: Pythonのパッケージ＆プロジェクトマネージャー
+      ## Tips: Pythonの書き方・使い方
+      ### for文
+      - `for ... in [sequence]`の形式で使う
+          - [sequence]は文字列、リスト、タプルなど
+      - 数値を伴うfor文は`for ... in range(i, j [, setp])`を使う
+          - iが省略された場合は0から始まる
+          - jはrangeの中に含まない
+              - 従って、`range(5)` => `0, 1, 2, 3, 4`となる
+    LANG_PYTHON__FILE
 
-      ### インストールなど
-      ```bash
-      # homebrewでインストール可能
-      brew install uv
-      ```
-
-      ### プロジェクトの作成・実行
-      ```bash
-      # helloフォルダが作成され、その中にプロジェクトの雛形が作成される
-      uv init hello
-
-      # プロジェクトの実行
-      cd hello/
-      uv run hello
-      ```
-
-      ### パッケージの追加・管理
-      ```bash
-      # 対象のパッケージをrequestsとする
-      # シンプリに追加
-      uv add requests
-
-      # バージョン指定
-      uv add 'requests==2.31.0'
-
-      # requirements.txtから追加する場合は、-rオプションを指定する
-      uv add -r requirements.txt -c constraints.txt
-
-      # 削除
-      uv remove requests
-
-      # パッケージのアップデート
-      uv lock --upgrade-package requests
-      ```
-    UV_FILE
-
-    TEST_LANG_RUBY__FILE_CONTENT = <<~LANG_RUBY__FILE
+    TEST_ARGUMENTS_FILE_CONTENT = <<~ARGUMENTS_FILE
       ---
-      tags: ["Ruby", "配列", "Creation", "Concatenation", "データ構造"]
+      tags: ["Ruby", "引数", "TODO"]
       ---
-      # Array: 配列について
-
-      ## 配列の結合
-      - `<<, push, concat, +`について
-          - <<: 配列の末尾に破壊的に要素を追加する
-              ```ruby
-              arr = [1,2,3]
-              # => [1, 2, 3]
-              arr << 4
-              # => [1, 2, 3, 4]
-              ```
-
-          - push: 指定された要素を順番に配列の末尾に追加する
-              - docs: https://docs.ruby-lang.org/ja/latest/method/Array/i/append.html
-              ```ruby
-              array = [1, 2, 3]
-              array.push 4
-              array.push [5, 6]
-              array.push 7, 8
-              # => [1, 2, 3, 4, [5, 6], 7, 8]
-              ```
-
-          - concat: 配列の末尾に破壊的に配列を追加する
-              ```ruby
-              arr = [1, 2, 3]
-              # => [1, 2, 3]
-              arr.concat([4, 5, 6])
-              # => [1, 2, 3, 4, 5, 6]
-              ```
-
-          - +: 自分と他の配列同士を繋げた配列を生成して返す
-    LANG_RUBY__FILE
-
-    TEST_BIT_FILE_CONTENT = <<~BIT_FILE
-      ---
-      tags: ["Ruby", "ビット演算"]
-      ---
-      ## Bit operations in Ruby: Rubyでのビット演算
-
-      ### 基本
-      - 二進数の文字列 => 整数: `str.to_i(2)`を使う
-
-      - 整数 => 二進数の文字列: `i.to_s(2)`を使う
-    BIT_FILE
-
-    TEST_CLASS_FILE_CONTENT = <<~CLASS_FILE
-      ---
-      tags: ["Ruby", "memo-summary"]
-      ---
-      ## Rubyとクラス
-      - 用語整理のためにメモを作成
-
-      ## 用語集
-      - クラス
-      クラスが仕様でオブジェクトなどが実装という理解
-
-      - オブジェクト、インスタンス、レシーバ
-          - どれもクラスから作成される実装の方をさすという理解
-          - オブジェクトだと意味の範囲が広くなってしまう
-          - インスタンスがちょうどいい
-          - レシーバは呼び出し、受け取りの文脈で使われるのだろう
-
-      - メソッド、メッセージ
-          - オブジェクトの振る舞いのことをさす
-          - ざっくり関数だが、さらに広く手続きとも言えるし...
-          - 他、メッセージというのも使う。先述のレシーバと組み合わせて使うのだろうか？
-
-      - 属性、アトリビュート、プロパティ
-          - オブジェクトに設定あるいは取得できる値のこと
-
-      - インスタンスメソッド
-          - 次のようなよく使うメソッドのこと
-          - インスタンスメソッドからクラスメソッドを呼び出す場合の例も記載した
+      ## Arguments: Rubyの引数の取り扱いについて
+      - キーワード引数
       ```ruby
-      class Klass
-        # クラス変数: クラスメソッドからでも参照できる変数
-        # ライブラリの設定情報を入れる場合などに使う。あまり使わない。
-        @@config = 'develop'
+      ### 出典: https://www.ruby-lang.org/ja/news/2019/12/12/separation-of-positional-and-keyword-arguments-in-ruby-3-0/#what-is-deprecated
+      ## キーワード引数を渡したい場合は次の形式にすべき
+      foo(k: expr)
+      foo(**expr)
 
-        def foo
-          :foo
-        end
-
-        # インスタンスメソッドからクラスメソッドを呼び出す
-        def call_class_method
-          Klass.bar
-        end
-
-        def self.bar(baz)
-           # クラスメソッドで@fooのように変数を定義した場合は、クラスインスタンス変数と呼ばれ、インスタンス変数と区別される
-           @baz = baz
-          :bar
-        end
-
-        ## クラスの入れ子はクラスの継承とは違う
-        ## 名前空間を作る場合に使うが、モジュールを使う場合の方が多い
-        class SubKlass
-          def initialize(qux)
-            @qux = qux
-          end
-        end
-      end
+      ## キーワード引数を受け取りたい場合は次の形式にすべき
+      def foo(k: default)
+      def foo(k:)
+      def foo(**kwargs)
       ```
+    ARGUMENTS_FILE
 
-      - インスタンス変数
-          - `@foo`のこと
-
-      - アクセサメソッド
-          - ゲッター・セッターメソッドの総称
-          - インスタンス変数を外部から読み書きできるようにするには、`attr_accessor <symbol>`を使う
-
-      - クラスメソッド
-          - `def self.foo`のこと
-          - そのクラスのインスタンスのデータを使わないでメソッドを定義したい場合に使う
-
-      - 定数
-          - 大文字で書く
-
-      - super
-          - initializeにsuperと書くと、スーパークラスに引数を全て渡せる
-          - また、super()と書くと、スーパークラスには引数が渡らない
-    CLASS_FILE
-
-    TEST_GEM_FILE_CONTENT = <<~GEM_FILE
+    TEST_ASSIGNMENT_FILE_CONTENT = <<~ASSIGNMENT_FILE.freeze
       ---
-      tags: ["CLI", "Ruby", "Package Manager"]
+      tags: ["Ruby", "配列", "演算子式", "初期化"]
       ---
-      ## gem: Rubyのパッケージマネージャー
-          - プロジェクトごとにパッケージを管理する場合はbundleを使う
+      ## assignment: Rubyの代入式
+      - 参照(api-docs): https://docs.ruby-lang.org/en/master/syntax/assignment_rdoc.html#abbreviated-assignment
+
+      ### 初期化子
+      ```ruby
+      # a が偽か未定義ならば1を代入。
+      a ||= 1#{'         '}
+      ```
+    ASSIGNMENT_FILE
+
+    TEST_BUNDLE_FILE_CONTENT = <<~BUNDLE_FILE
+      ---
+      tags: ["CLI", "Ruby", "Project Manager", "Dependency Management"]
+      ---
+      ## bundle: パッケージの依存関係を管理するためのCLIアプリ
 
       ### コマンドの一覧を見る方法(zsh)
       ```zsh
       # gemと打った後、スペースを一つ入れてTabを押すと、サブコマンドの一覧が見れる
-      gem <TAB>
+      bundle <TAB>
       ```
 
-      #### 実用
+      ### プロジェクトの作成
       ```bash
-      ## パッケージをアップデートする
-      gem update
+      # Gemfileを作成する
+      bundle init
 
-      ## 古いパッケージをクリーンアップする
-      gem cleanup
+      # 使いたいパッケージを追加する
+      bundle add minitest
+
+      # 作成されるGemfileに使いたいパッケージを記載してもいい
+      gem "rails", "~>8.1"
+
+      # パッケージをインストールする
+      bundle install
       ```
 
-      - 例
+      ### プロジェクトごとに使用するコマンド
       ```bash
-      # RubyGems のリポジトリを調べる
-      gem search -r <package>
+      # そのプロジェクトの全てのgemを確認する
+      bundle show
 
-      ## 例: pryに関係のあるパッケージを調べる
-      gem search -r pry
-
-      # gem のサブコマンド一覧を表示する
-      gem help commands
-
-      # gem list のhelp を確認する
-      gem help list
+      # そのプロジェクトのパッケージを読み込んだ状態でirbにログインする
+      bundle exec irb
       ```
 
-      ## Gemfileのバージョン指定
+      ### rakeとbundle exec rakeの違い
+      - `rake` -> システムにインストールされた`rake`を使う
+      - `bundle exec rake` -> Gemfile.lockで固定されたバージョンの方の`rake`を使う
+
+      ### bundle gem
+      ```bash
+      # rubygem を作るための雛形を作成するコマンド
+      # <name> -> . とすればカレントディレクトリが指定される
+      # Gemfile や README が既にあると、上書きしていいかどうか聞かれる
+      bundle gem <name>
+      ```
+
+      ### bundler/gem_tasks
       ```ruby
-      ## バージョンを固定する場合
-      gem "minitest", "6.0.6"
-
-      ## 指定したバージョン以上を使う
-      gem "minitest", ">= 6.0.6"
-
-      ## 6.0.6から6.1.0未満までを使う(悲観的なバージョン指定)
-      ## バージョンの桁数によって指定する範囲が変わる
-      gem "minitest", "~> 6.0.6"
-
-      ## これなら6.0以上7.0未満となる
-      gem "minitest", "~> 6.0"
+      # Rakefileでbundler/gem_tasksをインポートすると、build, release, installなどが行える
+      require "bundler/gem_tasks"
       ```
+    BUNDLE_FILE
 
-      - 自分でインストールしたgemの一覧
-          - (1)インストール先を指定して確認するコマンドや、(2)インストール場所ごとに分けて確認するコマンドを組み合わせて確認する。
-          1. `gem list -d`
-          2. `gem environment`
-    GEM_FILE
-
-    TEST_MINITEST_FILE_CONTENT = <<~MINITEST_FILE.freeze
+    TEST_COMPARE_FILE_CONTENT = <<~COMPARE_FILE
       ---
-      tags: ["Ruby", "Testing Framework"]
+      tags: ["Ruby", "比較"]
       ---
-      ## minitest: 軽量なテスティングフレームワーク
+      ## Rubyオブジェクトの比較の仕方
+      - 趣旨: 言語やそのオブジェクトによって値の比較方法が特殊だったりするので
+          - JavaScriptの===や!= nullとか...言語によるので
+          - Rubyの中で特筆すべき比較方法を書いておく場所
 
-      - expectedとactualの位置
-          - なぜか混同してしまうので
-      ```rb
-      ## spec形式
-      ## この順番！
-      _(expected).must_equal(actual)
+      - Setの比較
+          - ==について
+              1. どちらもSetオブジェクトであること
+              2. 要素が同数であること
+              3. 全ての要素が等しいこと
+    COMPARE_FILE
 
-      ## assertion形式
-      assert_equal expected, actual
-      ```
+    TEST_INDEX_FILE_CONTENT = <<~INDEX_FILE
+      ---
+      tags: ["Ruby", "Idiom"]
+      ---
+      ## Index in Ruby: Rubyでのインデックスの取り扱い
+          - 取り扱いによく迷うので
 
-      ### teardownでそのテストケースの名前を出力するには
-      - teardown内でnameを呼び出せばいい
+      ### 方針
+      #### each_with_index => with_indexを使う
+      - rubocopで修正される
+      - with_indexは引数をとって、その引数から数え始めることができる(offset argument)
+
+      ### 例
       ```ruby
-      def teardown
-          puts "DB: #{name}" unless ~~~
+      str_arr = ['foo', 'bar', 'baz']
+
+      ## インデックスの開始を１に定めた場合
+      str_arr.map.with_index(1) do |s, i|
+        p s, i
       end
+      # => "foo", 1, "bar", 2, ...
       ```
-    MINITEST_FILE
 
-    TEST_PRINT_FILE_CONTENT = <<~PRINT_FILE
+      ### injectと同時に使用する場合
+      - resultか真ん中のオブジェクトに割り当てられる値が何かバグったから違う方法で書いた方がいいかも
+          - 書くとしたら`[1, 2, ...].map.with_index.inject(0) { |result, (item, index)| ... }`とする
+    INDEX_FILE
+
+    TEST_MODULE_FILE_CONTENT = <<~MODULE_FILE
       ---
-      tags: ["Ruby", "print", "配列", "比較", "標準出力"]
+      tags: ["Ruby", "TODO"]
       ---
-      ## print: 標準出力への表示、puts, p, ppとの比較
+      ## Rubyとモジュール
+      - TODO: クラスのときのように一通りまとめてみること
 
-      ### 配列とprint
-      ```ruby
-      ## 配列を定義する
-      arr1 = ["foo", "bar", "baz"]
+      ## Module#module_function
+      - メソッドをモジュール関数にする
+      - モジュール関数とは、プライベートメソッドかつモジュールの特異メソッドであるメソッドのことをいう
+          - メモ
+              - モジュール内にインスタンスメソッドを定義した場合、includeはできるが、FooModule.bar_methodのようなメソッドの指定ができない
+              - そのため、モジュールをincludeせずに直接指定してモジュールを利用するには特異メソッドにする必要がある
+              - そこでこのmodule_functionを使う
+    MODULE_FILE
 
-      ## putsだと改行した文字列として表示される
-      puts arr1
-      foo
-      bar
-      baz
-
-      ## printだと配列がそのまま標準出力に書き出される
-      ## また、print自体は何も返さない
-      print arr1
-      ["foo", "bar", "baz"] # => nil
-
-      ## pだと配列をそのまま表示し、p自身も表示したものと同様のものを返す
-      p arr1
-      ["foo", "bar", "baz"]
-      => ["foo", "bar", "baz"]
+    TEST_RAKE_FILE_CONTENT = <<~RAKE_FILE
+      ---
+      tags: ["Ruby", "Task Runner"]
+      ---
+      - rake: タスクランナー
+      ```bash
+      # タスクの一覧を表示する
+      rake -T
       ```
-    PRINT_FILE
+    RAKE_FILE
 
-    TEST_RI_FILE_CONTENT = <<~RI_FILE
+    TEST_RUBY_FILE_CONTENT = <<~RUBY_FILE
       ---
       tags: ["Ruby", "CLI", "documentation"]
       ---
-      ## ri: RubyのCLIで読めるドキュメンテーションコマンド
-      - `ri`だけ打つと対話プロンプトに入る
-          - `Array#map`などと打てばドキュメントが読める
-          - `ri --no-pager Array`で標準出力にドキュメントが書き出される
-    RI_FILE
-
-    TEST_SETUP_FILE_CONTENT = <<~SETUP_FILE
-      ---
-      tags: ["Ruby", "setup"]
-      ---
-      ## Ruby Setup: Rubyでアプリを作成する場合
-      - 次の通り。
-          1. `bundle gem`を使う
-              - プロジェクトのフォルダ配下でコマンドを打つなら、引数に`.`を取ればいい
-              - (注意!): 既存の.rubocop.ymlなどは上書きされてしまう場合がある
-
-      ### コマンド
+      ## Ruby
+      - manコマンドでCLIのrubyコマンドの使い方を見ることができる
+          - テストで何が行われているかとか、ワンライナーの書き方とかで参考になるかも
       ```bash
-      bundle gem .
+      man ruby
       ```
-    SETUP_FILE
+    RUBY_FILE
 
-    TEST_STRUCT_FILE_CONTENT = <<~STRUCT_FILE
+    TEST_STRING_FILE_CONTENT = <<~STRING_FILE
       ---
-      tags: ["Ruby", "連想配列", "構造体", "データ構造", "値オブジェクト"]
+      tags: ["Ruby", "string", "Creation", "Concatenation", "データ構造"]
       ---
-      ## Struct: 構造体を作成するクラス、およびHash, Dataとの比較
+      # String: 文字列クラスについて
 
-      ### Structと、HashとDataとの比較・使い分け
-      - Hashは動的、Struct、Dataは静的
-          - Hashはキーが事前に決まってない場合に使う
-          - Struct, Dataは構造自体は先に決まっているものに使う
+      ## 文字列の結合
+      - `+, <<, concat`について、
+          - <<, concatは破壊的変更である
+              - サイズの大きいデータを生成するときなどに使う
+              - `# frozen_string_literal: true`が指定されていると使えない
 
-      ### その他
-      1. Hashの値は数値、文字列、シンボルなどが良く、配列あたりのオブジェクトは望ましくないらしい
-      2. それ以上、複雑なデータ構造を作成するならDataやStructを使う
-      3. でも、その中間のようなデータ構造はあるよなあ...
-    STRUCT_FILE
+          1. <<: 文字列を破壊的に連結する
+              ```ruby
+              str = "foo"
+              # => "foo"
+              str << "bar"
+              # => "foobar"
+              ```
 
-    TEST_YARD_FILE_CONTENT = <<~YARD_FILE
+          2. concat: 複数の文字列を破壊的に連結する
+              ```ruby
+              str = "foo"
+              # => "foo"
+              str.concat "bar", "baz"
+              # => "foobarbaz"
+              str
+              # => "foobarbaz"
+              ```
+
+          3. +: 元の文字列からその複製を返す
+              - 文字列がfrozenされていても使える
+              - パフォーマンスが悪くなるので、サイズの大きい文字列の生成をする際には注意すること
+    STRING_FILE
+
+    TEST_TYPE_CHECK_FILE_CONTENT = <<~TYPE_CHECK_FILE
       ---
-      tags: ["Ruby", "Generate documentation"]
+      tags: ["Ruby", "型検査"]
       ---
-      ## yard: ドキュメント生成のためのライブラリ
+      ## Ruby型検査
+      - テストコード
+      ```ruby
+      ## 配列の要素が全て同じなら真が戻り値になる
+      ## Array#all?に検査したい型を入れる
+      require "minitest/expectations"
 
-      ### 記法
-      - 次のドキュメントが参考になる
-          - https://rubydoc.info/gems/yard/file/docs/GettingStarted.md#Declaring_Types
-      - YARD Type Parserというものもある
-          https://yardoc.org/types.html
+      expected = seeds.all?(Memo::Model::Seed)
 
-      #### 例
-      - 戻り値がStringかnilの場合: `@return [String, nil]`
-      - キーが文字列で値がシンボルか数値の場合: `Hash{String => Symbol, Number}`
-    YARD_FILE
+      _(expected).must_equal(true)
+      # => true
+      ```
+    TYPE_CHECK_FILE
 
-    TEST_MARKDOWN_FILE_CONTENT = <<~MARKDOWN_FILE
+    TEST_TEST_ASSERTION_FILE_CONTENT = <<~TEST_ASSERTION_FILE
       ---
-      tags: ["記法"]
+      tags: ["テストコード"]
       ---
-      ## Markdown: 軽量なマークアップ言語
+      ## テストアサーションについて
+      - いつもexpectedとactualを逆に書いている気がする......。
+      - 文献がいつもexpectedとactualが逆なような......
 
-      - インデントコードブロック(個人のneovim環境)
-          1. 一つ以上改行を入れる
-          2. 三つ以上タブを入れるとインデントコードブロックとなる
-          3. 言語指定によるシンタックスハイライトはできないと思われる
+      ### 期待値と実際の値
+      - expected(期待値): テストを実行する側が、こうあるべきとして定義する値
+      - actual(実際の値): テストを実際に実行して得られる値
 
-      - 例
+      ### Ruby
+      minitestのassert, specは次の順番でactual, expectedを書く
+      ```ruby
+      ### assert
+      assert_equal expected, actual
 
-                  ls -l
-                  pwd
-                  whoami
-    MARKDOWN_FILE
+      ### expectation
+      _(actual).must_equal(expected)
+      ```
+    TEST_ASSERTION_FILE
 
-    TEST_MEMO_SUMMARY_FILE_CONTENT = <<~MEMO_SUMMARY_FILE
+    TEST_FORMAT_FILE_CONTENT = <<~FORMAT_FILE
       ---
-      tags: ["meta", "summary"]
+      tags: ["meta", "format"]
       ---
-      ## summary: メモフォルダの集計情報
+      ## format: メモフォルダをtextlintでフォーマットするための準備
       ```bash
-      ## 作成したファイルの数
-      ## READMEなども含めた数
-      find memo -type f | wc -l
-      > 92
+      # textlintと日本語のスペース関連のプリセットをグローバルにインストール
+      pnpm add -g textlint textlint-rule-preset-ja-spacing
 
-      ## 作成したファイルの総行数
-      ## 最後のtotalに表示される
-      find memo -type f | xargs wc -l
-      > 1597 total
-
-      ## ファイル名が重複しているものを集計する
-      git ls-files | xargs basename | grep -v 'README' | sort | uniq -c | awk '$1 > 1 { print $0 }'
-      ## lsやgrepでも集計情報が取得できそう
+      # ファイル名は必ず引用符で括る必要がある(自分の環境だけ？)
+      textlint --preset preset-ja-spacing "README.md"
       ```
-    MEMO_SUMMARY_FILE
+    FORMAT_FILE
 
-    TEST_COMMAND_FILE_CONTENT = <<~COMMAND_FILE
+    TEST_BUFFER_FILE_CONTENT = <<~BUFFER_FILE
       ---
-      tags: ["neovim", "Command Line Mode"]
+      tags: ["neovim", "buffer", "Command Line Mode"]
       ---
-      ## Command Line Mode: neovimのコマンドラインモード
+      ## buffer
 
-      ## コマンドの詳細を調べたい場合
+      ### バッファの切り替え
       ```
-      # コマンドラインモードでkeymapの詳細を調べる
-      :verbose command <Command>
-      # 例
-      :verbose command Git
+      # 次のバッファへ
+      :bn(:bnext)
+
+      # 前のバッファへ
+      :bp(:bprevious)
+
+      # 直前のバッファへ
+      :b#
+
+      # バッファの番号を指定して移動する
+      :b <number>
       ```
-    COMMAND_FILE
+
+      ### バッファの一覧を確認する
+      ```
+      :ls
+      ```
+    BUFFER_FILE
+
+    TEST_COMMENTING_FILE_CONTENT = <<~COMMENTING_FILE
+      ---
+      tags: ["neovim", "Comment Out", "documentation"]
+      ---
+      ## commenting: コメントアウトなどの操作
+          1. ビジュアルモードでgcと打つと大体コメントアウトできる
+          2. ノーマルモードでgccと打つとその行だけコメントアウトできる
+
+      ## ドキュメントの探し方
+      ```
+      # ドキュメントはcommenting で検索する
+      :h commenting
+      ```
+    COMMENTING_FILE
 
     TEST_KEYMAP_FILE_CONTENT = <<~KEYMAP_FILE
       ---
@@ -1520,6 +1439,15 @@ module Memo
       :verbose nmap <leader>f
       ```
     KEYMAP_FILE
+
+    TEST_LSPCONFIG_FILE_CONTENT = <<~LSPCONFIG_FILE
+      ---
+      tags: ["neovim", "plugin", "lsp"]
+      ---
+      ## nvim-lspconfig
+      - ドキュメント: https://github.com/neovim/nvim-lspconfig
+          - `:help lspconfig-all`で各LSP serverの設定が見れる
+    LSPCONFIG_FILE
 
     TEST_NETRW_FILE_CONTENT = <<~NETRW_FILE
       ---
@@ -1607,909 +1535,630 @@ module Memo
       ```
     SCRIPT_FILE
 
-    TEST_TEXT_OBJECTS_FILE_CONTENT = <<~TEXT_OBJECTS_FILE
+    TEST_NEOVIM__FILE_CONTENT = <<~NEOVIM__FILE
       ---
-      tags: ["neovim", "Normal Mode", "Operator"]
+      tags: ["neovim", "Tips", "Motion"]
       ---
-      ## text objects: テキスト操作のためのコマンド
+      ## tips
+      `:messages`で過去のメッセージが見れる
 
-      ### 例
-      #### 単語
-          - ヤンク: `yiw` or `yaw`
-          - 変更: 'ciw' or 'caw'
-          - 削除: 'diw' or 'daw'
+      - カーソルを合わせている単語の定義・実装をポップアップで表示する
+          - `Ctrl + k`を押す
+          - blink.cmpによるもの
 
-      #### 引用符
-          - ヤンク: `yi"` or `ya"`
-          - 変更: `ci"` or `ca"`
-          - 削除: `di"` or `da"`
+      - グローバル変数vimの中の変数の見方
+      :lua vim.print(vim.<variables>)
+      # 例: vim.pack のパッケージ一覧の見方(WIP)
+      :lua vim.print(vim.pack.get({}, {'name'}))
 
-          - 検索した単語を置き換えるには:
-          `cgn`
-          => `n`と`.`を組み合わせて検索した単語を順次置き換えられる
+      - 末尾の半角スペースを消去する
+      `%s/ $//g`
+
+      - undo, redo
+          - undo: u
+          - **redo: <C-R>**
 
 
-      ### オペレーター
-      - y: ヤンク
-      - c: 変更
-      - d: 削除
-      - v: 選択
+      - word-motion: 単語単位の移動
+          - https://vim-jp.org/vimdoc-ja/motion.html#word-motions
+          - `w`だけでなく、`W`や`e`でも移動できる
 
-      - オペレータ？
-          - gU: この後にオブジェクトが続けば、その範囲のアルファベットが大文字になる
+      - object-motion: オブジェクト単位での移動
+          - https://vim-jp.org/vimdoc-ja/motion.html#object-motions
+          - `)`や`]]`で移動できる
 
-      ### 範囲指定
-      - i: inner - 内側
-      - a: a/around - 外側
+      - 連番の作成
+          - ドキュメント: h | ^a
+              - help | CTRL-Aと同じ意味
+      1. 一行ごとに0を置く
+      2. 矩形ビジュアルモード(<C-v>)で、数字を選択する
+      3. g<C-a>で連番になる
+          - 最初から連番だと、次は二の倍数の連番になる
+    NEOVIM__FILE
 
-      ### オブジェクト
-      - w: word - 一単語
-      - s: sentence - 一行の場合が多い
-      - 引用符、カッコ: 該当の引用符、カッコを指定する
-      - $: 現在のカーソルからその行の行末まで
-      - b: block - ブロックという単位を表す。Rubyのブロックと対応していた。
-      - gn: 最後に使われた検索パターンを前方検索しマッチしたものを選択してビジュアルモードを開始する
-          - n: 検索した単語について前方に移動
-          - N: 検索した単語について後方に移動
-          - ref: https://vim-jp.org/vimdoc-ja/visual.html#gn
-    TEXT_OBJECTS_FILE
-
-    TEST_VIRTUAL_TEXT_FILE_CONTENT = <<~VIRTUAL_TEXT_FILE
+    TEST_REACT_FILE_CONTENT = <<~REACT_FILE
       ---
-      tags: ["neovim"]
+      tags: ["Frontend"]
       ---
-      ## Virtual Text: 仮想のテキスト表示
+      ## React: フロントエンドライブラリ・UIフレームワーク
+      ### Container / Presentational Component
+      - Container Component
+          - データ取得・状態管理・ビジネスロジック
+          - UIを持たず、Presenterにpropsを渡して描画を委譲する
 
-      ### yankする方法
+      - Presentational Component
+          - UIを担当する
+          - propsでデータとコールバックを受け取り、描画するだけ
+
+      - 組み合わせ方
       ```
-        方法1: :luaでdiagnosticメッセージを取得してレジスタに入れる
-        :lua vim.fn.setreg('+', vim.diagnostic.get(0)[1].message)
-
-        カーソル行のdiagnosticを取得する場合：
-        :lua local d = vim.diagnostic.get(0, {lnum = vim.fn.line('.')-1}); vim.fn.setreg('+', d[1].message)
-
-        方法2: Floating windowを開いてそこからyank
-        :lua vim.diagnostic.open_float()
-
-        方法3: :messages 経由（一時的に表示させる場合）
-        1. :lua print(vim.diagnostic.get(0, {lnum = vim.fn.line('.')-1})[1].message)
-        2. :messages で履歴を確認してコピー
+      # PresenterにContainer Componentを渡さないこと
+      Container
+      └─ Presenter
       ```
-    VIRTUAL_TEXT_FILE
+    REACT_FILE
 
-    TEST_SESSION_FILE_CONTENT = <<~SESSION_FILE
-      ---
-      tags: ["Security", "Web", "Session", "Cookie", "考察"]
-      ---
-      ## Web Session Management: セッション管理
-      - MDNのセッション管理が参考になる
-          - https://developer.mozilla.org/ja/docs/Web/Security/Authentication/Session_management
-          - 集中型セッション管理と分散型セッション管理についての記事
-
-      #### 集中型についての考察
-      - セッションデータにおけるKVS導入の是非
-          - KVSを使わずにRDBMSにSessionsテーブルを設ける
-          - Sessionsテーブルの有効期限が切れたレコードはバッチ処理で削除するかDeletedSessionsに移動する
-          - KVSとRDBMSを跨ぐことによるIO処理での遅延を想定
-    SESSION_FILE
-
-    TEST_DOCKERFILE_FILE_CONTENT = <<~DOCKERFILE_FILE
+    TEST_DOCKER_COMPOSE_FILE_CONTENT = <<~DOCKER_COMPOSE_FILE
       ---
       tags: ["Docker"]
       ---
-      ## Dockerfile: Dockerイメージをビルドするための設定ファイル
-
-      ### 例
+      - docker-compose.yml
+      ## 書式
       ```
-      ## 例: 簡単なlinux環境を作成して、ホームディレクトリと一般ユーザーを設定する
-      ## busyboxはUNIXのCLIが一通り揃っているdockerイメージ
-      FROM busybox:latest
-
-      ## j
-      RUN adduser -h /home/hy -u 1000 /bin/sh hy
-
-      WORKDIR /home/hy
-
-      USER hy
+      ## 左側がホスト側、右側がコンテナ側
+      ## ホスト側のディレクトリ・ファイルをコンテナ側にマウントする
+          volumes:
+            - ./html:/usr/share/nginx/html
       ```
-    DOCKERFILE_FILE
+    DOCKER_COMPOSE_FILE
 
-    TEST_MAKEFILE_FILE_CONTENT = <<~MAKEFILE_FILE
+    TEST_EDITORCONFIG_FILE_CONTENT = <<~EDITORCONFIG_FILE
       ---
-      tags: ["Task Runner"]
+      tags: ["formatter"]
       ---
-      ## Makefile: タスクランナーとファイル操作
+      - editorconfig
+          - リポジトリのトップに.editorconfigを作成しておけばファイルのフォーマットが簡単にできる
+          - サイトURL: https://editorconfig.org/
+          - VimとNeovimは標準でサポートされている
+    EDITORCONFIG_FILE
+
+    TEST_MISE_FILE_CONTENT = <<~MISE_FILE
+      ---
+      tags: ["toml", "duplicated filenames", "Tips"]
+      ---
+      ## mise.md
+      ### mise.toml
+      - mise.tomlを読み取る順番(抜粋)
+          - ~
+          - .config/mise.toml        (local)
+          - .cinfig/mise/config.toml (dotfiles)
+          - ~
+
+      ### install
+      ```bash
+      # mise install でそれぞれのmise.toml をみてパッケージをインストールする
+      mise install
+      ```
+    MISE_FILE
+
+    TEST_SHELL_BASH__FILE_CONTENT = <<~SHELL_BASH__FILE
+      ---
+      tags: ["bash", "builtin", "documentation"]
+      ---
+      ## SHELL BUILTIN COMMANDS: 組み込みコマンド
       - ドキュメント
-          - Webにあるgnuのドキュメントを参照する
-              - 誰かが個人的に翻訳して？アップロードしたもののようだ
-
-      ## 文法
-      ### 基本
-      ```make
-      # 基本: ルールとターゲット
-      # 次のような定義が基本
-      <targets>: <prerequisites>
-          <command>
-      # <prerequisites>に定められたファイルと最終更新日時を比較することにより、ターゲットの方が古ければコマンドを実行する
-      # また、ターゲットに定められたファイルが存在しない場合も、コマンドが実行される
-      ```
-
-      ### タスクランナーとして
-      ```
-      # タスクランナーとして転用
-      # .PHONYに実行させたいタスクを入れて、そのタスクをtargetsとして記載する
-      # -> ファイル作成のためのMakefileを.PHONYを使ってタスクランナーとして転用している
-
-      # 例
-      clean:
-          rm *.o
-
-      .PHONY: clean
-      ```
-
-      ## Makefileを指定して読み込むには
-      `make -f <Makefile>` ## `Makefile.wip`などを読み込みたい場合に使う
-
-      ## Makefileの作り方
-      ### デバッグ
-      1. `make -n`で実行されるコマンドを出力する
-      - 例
-      ```make
-      make -n clean
-      ```
-      2. 変数の値を表示するには`$(warning ...)`を使う
-      - 例
-      ```make
-      ## $(warning ...)を使う場合
-      $(warning objects: $(objects))
-
-      ## 改行して見やすくするには標準出力にリダイレクトしてtrで整形する
-      make 2>&1 | tr " " "\n"
-
-      ## このようにすると、ルール行やターゲット行をコメントアウトしたときに、`make`と打っただけでtestが実行されてしまう場合がある
-      ## そのため、$(warning ...)を使うこと
-      test:;
-          @echo $(objects)
-      ```
-
-      ## 命名規則
-      - ターゲットと変数は小文字にして、それぞれハイフン、アンダースコアで繋ぐべきとされる
-          - Ref: https://www.gnu.org/software/make/manual/html_node/Standard-Targets.html#Standard-Targets
-      ```make
-      test-files:
-          @echo $(current_files)
-      ```
-
-      ## 変数を定義するには
-      - Makefileのユーティリティ関数を使うこと
-      ```make
-      current_files = $(wildcard *)
-      exclude_files = Makefile
-      objects = $(filter-out $(exclude_files), $(current_files))
-      targets = $(patsubst %,$(HOME)/.%,$(objects))
-      ```
-
-      ## 自動変数
-      - 詳細はドキュメントを確認すること
-          - https://ftp.gnu.org/old-gnu/Manuals/make-3.79.1/html_chapter/make_toc.html#TOC101
-          - どの自動変数もそのディレクトリ名やファイル名だけを取得することが可能
-      - $@: ターゲット名を表す
-      - $<: 最初の依存するファイル名を表す(The name of the first prerequisite)
-      - $?: ターゲットより新しい全ての依存するファイル名を表す
-
-      ## ターゲットごとに適用される依存ファイルを変えたい場合
-      ```make
-      ## パーセント(%)を使う
-      $(HOME)/.%: %
-      	cp $< $@
-      ```
-
-      ## サブディレクトリごとに存在するMakefileを利用するには
-      - Recursive Use of makeを参照すること
-          - https://ftp.gnu.org/old-gnu/Manuals/make-3.79.1/html_chapter/make_5.html#SEC50
-
-      ## その他: コマンドエコーを出力しないようにするには
-      - makeはコマンドの実行前にそのコマンドをターミナルに出力する
-      - その出力を抑えるには、コマンドの前に@をつける
-      ```
-      $(HOME)/.%: %
-      	@echo $< $@
-      ```
-    MAKEFILE_FILE
-
-    TEST_BASH_FILE_CONTENT = <<~BASH_FILE.freeze
-      ---
-      tags: ["bash", "documentation", "Tips"]
-      ---
-      ## bash: GNU Bourne-Again SHell
-
-      ## ドキュメントの探し方
-      - manページを確認することが基本: `man bash`
-      - 特に重要な章を次にリストアップしておく
-      ```plain
-      # bashの組み込みコマンドに関する説明が載っている
-      # echo, cd, alias, type, command, etc...
-      SHELL BUILTIN COMMANDS
-
-      # コマンドや変数の展開について
-      EXPANSION
-      ```
-
-      ## bashの章を抜き出すコマンド
+          - 組み込みコマンドのドキュメントはman bashのSHELL BUILTIN COMMANDSに記載がある
+          - 例えば、cd, command, alias
       ```bash
-      ## 章だけを抜き出す
-      man bash | perl -ne 'print if /^[A-Z]/'
-
-      ## 章と節を抜き出す
-      man bash | perl -ne 'print if /^[A-Z]|^\s{3}[A-Z]/'
+      man bash
+      ## ^を付けないと結構いっぱい出てくる
+      /^SHELL BUILTIN COMMANDS
       ```
 
-      ## Tips
-      Control + l(C-l)で画面にある出力を消去できる#{'  '}
-      詳しくはman bashのCommands for Movingを参照#{'  '}
-      その他、(M-f)と(M-b)で単語単位で前後に移動できる、など#{'  '}
+      ## builtinコマンドと外部コマンド
+      - bashには組み込みコマンドと外部コマンドがある
+      - `ls`などは外部コマンドである。
+          - coreutils(GNU/Linux)かmacOSのシステムユーティリティとして提供されている外部コマンド
+    SHELL_BASH__FILE
 
-      ### コマンドを例示するときのドル記号($)とハッシュ(#)の違い
-      - $ -> 一般ユーザー
-      - # -> rootユーザー
-
-      ## 複数の文字列を変数に入れるとき
-      - `read`を使う。`while`やパイプと組み合わせる。
-      ```bash
-      echo 'aaa bbb ccc' | while read A B C
-      do
-        echo $A, $B, $C
-      done
-      # > aaa, bbb, ccc
-      ```
-    BASH_FILE
-
-    TEST_EXIT_STATUS_FILE_CONTENT = <<~EXIT_STATUS_FILE
-      ---
-      tags: ["bash", "test", "status"]
-      ---
-      ## EXIT STATUS: CLIコマンドの終了ステータス
-
-      man bash -> EXIT STATUSの章に載っている
-      0 - 正常終了
-      1 - 一般エラー
-      2 - 誤用法(引数や文法エラー)
-
-      厳密な規約はない
-
-      ## 判定方法
-      - $?を使うこと(shell-variables.mdと同じ内容)
-          - $?: 直前に実行したコマンドの実行ステータス
-      ```bash
-      ## これで確認できる
-      echo $?
-      ```
-    EXIT_STATUS_FILE
-
-    TEST_HISTORY_EXPANSION_FILE_CONTENT = <<~HISTORY_EXPANSION_FILE
+    TEST_EXPANSION_FILE_CONTENT = <<~EXPANSION_FILE
       ---
       tags: ["bash", "expansion"]
       ---
-      ## HISTORY EXPANSION: コマンドの履歴を展開する
-      - ドキュメント: HISTORY EXPANSIONという章がある
+      ## EXPANSION: bashのコマンドや変数の展開
+      ### ドキュメント
+      EXPANSIONという章がある。次のように検索すればその章に行ける
       ```
-      man bash
-      /HISTORY EXPANSION
+      /^EXPANSION
       ```
 
-      ## コマンドの再実行
-      - 履歴展開 (History Expansion)
-      1. 直前のコマンドを実行する
+      ### 展開の一覧(抜粋)
+          - コマンド展開: Command Substitution
+          - パラメーター展開: Parameter Expansion
+          - プロセス置換 (Process Substitution)
+          - 算術展開(Arithmetic Expansion)
+
+      ### コマンド展開: Command Substitution
+      - 次のようにしてコマンドを展開する
+      ```
+      $(command)
+      # or
+      `command`
+      ```
+
+      - *補足
+      man bashの中で、Substitutionを全部大文字にしてSUBSTITUTIONで検索しても見つからない。
+
+      ### パラメーター展開: Parameter Expansion
+      - '$'がパラーメーター展開、コマンド展開、算術展開の橋渡しをする
+      - '{}'(ブレース)で囲まなくてもいいけど、他の文字列と混同することを防ぐ役割がある
+
+      ```
+      ## man bashの Parameter Expansionの冒頭からの引用
+      > The `$' character introduces parameter expansion, command substitution, or arithmetic expansion.
+      > The parameter name or symbol to be expanded may be enclosed in braces, which are optional but serve to protect
+      > the variable to be expanded from characters immediately following it which could be interpreted as part of the name.
+      ```
+
+      ### プロセス置換 (Process Substitution)
+      - 構文
+          - listの実行結果を、ファイルのように扱うことができる
       ```bash
-      $ !!
+      <(list)
       ```
-
-      2. インクリメンタルサーチ(Incremental search)
-      - シェルプロンプトで`Ctrl - R`を押すと、コマンド履歴から逆順(Reverse)にインクリメンタル検索を実行できる
-
-      3. 最近のstringで始まるコマンドを実行する
+      または、
       ```bash
-      $ !string
+      >(list)
       ```
-    HISTORY_EXPANSION_FILE
 
-    TEST_FOR_FILE_CONTENT = <<~FOR_FILE
-      ---
-      tags: ["bash", "syntax", "documentation"]
-      ---
-      ## bash - for 文
-      - 動機: bashだとパイプラインとxargsだけだとfilterのようなものを作成するのが難しかった...
-          - xargsの後にbash -c '<command>'とすれば出来そうだったけど
-
+      #### 例
+      - diffなどの、引数としてファイルを要求するコマンドに使用する
       ```bash
-      ##
-      ## man bashの中のSHELL GRAMMARという章のCompound Commandsという項に載っている
-      ## 次で大体見つかるはず
-      man bash
-      /^SHELL GRAMMAR
-
-      ## パターン１
-      ## for name [ in word ] ; do list ; done
-      ## nameがfor文の中で使える変数になる。[ in word ]は色々なパターンがあったと思うが、
-      ## ここでは、コマンド置換としている。doの後のlistのところに処理を書いて、doneで終了
-      ## 例:
-      for DIRS in `find "$HOME/repo/memorandum/memo" -type f`; do
-        echo $DIRS
-      done
+      diff <(list) <(list)
       ```
-    FOR_FILE
 
-    TEST_REDIRECTION_FILE_CONTENT = <<~REDIRECTION_FILE
-      ---
-      tags: ["bash", "Redirection", "I/O", "documentation"]
-      ---
-      ## Redirection: 標準出力と標準エラー出力の結果を表示しない場合
-      - ドキュメント
+      #### 補足
+      プロセス置換は、実行されたコマンドの出力をファイル記述子と関連づける。echoを使うと関連づけられたファイル記述子の番号が確認できる。
       ```bash
-      man bash
-      /^REDIRECTION
+      $ echo <(ls)
       ```
-
-      ### 出力を捨てるとき
-      1. 標準出力だけ捨てる
+      ### 算術展開(Arithmetic Expansion)
+      - 簡単な計算をするときに便利
       ```bash
-      ls ~/Downloads/ > /dev/null
+      # ドルマークに普通のカッコを二重にして付ければいい
+      $((expression))
+
+      # echoによる算術展開の例
+      echo $((124 / 8))
+      => 15
       ```
+    EXPANSION_FILE
 
-      2. 標準エラー出力だけ捨てる
-      ```bash
-      ls ~/Downloads/do-not-exist-file.txt 2> /dev/null
-      echo $? # will return 1
-
-      ## これは普通にlsの実行結果が表示される
-      ls ~/Downloads/ 2> /dev/null
-      ```
-
-      3. 両方とも捨てる
-      ```bash
-      ## 従来の方法？
-      command -v ls 2>&1 > /dev/null
-
-      ## Bash 4.0だと次の書き方でもOKらしい
-      command -v ls &> /dev/null
-      ```
-    REDIRECTION_FILE
-
-    TEST_SPECIAL_PARAMETERS_FILE_CONTENT = <<~SPECIAL_PARAMETERS_FILE.freeze
+    TEST_PARAMETER_EXPANSION_FILE_CONTENT = <<~PARAMETER_EXPANSION_FILE
       ---
-      tags: ["bash", "Notation", "Tips", "documentation"]
+      tags: ["bash", "expansion"]
       ---
-      ## Special Parameters: $?, $!など
-      ### ドキュメントの探し方
-          - ?, !など、それぞれの記号ごとに、$を付けて展開したときの説明が載っている
-      ```bash
-      man bash
-      /Special Parameters
-      ```
+      - Parameter Expansion
+          - `$`がパラメーターの展開に使われる
+    PARAMETER_EXPANSION_FILE
 
-      ### 概要
-      - Special Parameterは$ を付けて展開する(Parameter Expansion)
-
-      #### 変数の一覧
-      - $#: スクリプトや関数に渡された引数の数
-          - Ref: Expands to the number of positional parameters in decimal
-
-      - $?: 直前に実行したコマンドの実行結果。0ならTrueである。
-          - Ref: Expands to the status of the most recently executed foreground pipeline.
-
-      - $!: 直前に実行したコマンドのプロセスID#{' '}
-          - Ref: Expands to the process ID of the most recently executed background (asynchronous) command.
-    SPECIAL_PARAMETERS_FILE
-
-    TEST_COMMAND_HISTORY_FILE_CONTENT = <<~COMMAND_HISTORY_FILE
+    TEST_OPERATOR_FILE_CONTENT = <<~OPERATOR_FILE
       ---
-      tags: ["zsh", "documentation", "command history"]
+      tags: ["bash", "documentation", "operator", "syntax"]
       ---
-      ## Zshのコマンド履歴について
-          - fcコマンドを使う
-          - コマンド履歴はtmuxだとウィンドウごとである
+      ## 演算子
 
       ## ドキュメントの探し方
-      ```zsh
-      man zshbuiltins
-      /fc
+      ```bash
+      # SHELL GRAMMAR
+      # => Lists
+      # の節にドキュメントがある
+      man bash
+      /SHELL GRAMMAR
+      /  Lists
       ```
 
-      ### Tips
-      - /historyで検索すると、"Same as fc -l" と記載がある
-          - zshではhistoryコマンドの代わりにfc -lコマンドを使う
-
-      ## fcコマンドの例
-      ```zsh
-      # 直前のコマンド履歴を見る
-      # fc -l
-
-      # 数が指定できる
-      # fc -l 500
-
-      # 全ての履歴を番号なしで表示する
-      fc -ln 1
-
-      ## コマンド履歴の集計
-      fc -ln 1 | sort | uniq -c | sort
-
-      ## コマンドの文字列検索
-      fc -lm "git*"
+      ## 条件付きリスト(conditional list)
+      ### &&演算子
+      - cd dirが成功した場合にのみ、touch new.txtを実行
+      ```bash
+      $ cd dir && touch new.txt
       ```
-    COMMAND_HISTORY_FILE
 
-    TEST_TEST_DOUBLE_FILE_CONTENT = <<~TEST_DOUBLE_FILE
-      ---
-      tags: ["Test", "glossary"]
-      ---
-      ## Test Double: テストダブル - 実際のコンポーネントを置き換える代替品
-          - Imposterとも呼ぶ
+      ## ||演算子
+      - cd dirが失敗した場合、エラーコード1で終了する
+      ```bash
+      $ cd dir || exit 1
 
-      1. Test Stub: スタブ
-      2. Test Spy: スパイ
-      3. Mock Object: モック
-      4. Fake Object: フェイク
-      5. Dummy Object: ダミー
-    TEST_DOUBLE_FILE
+      # 例
+      ## フォルダがなければ作成する
+      [ -d path/to/folder ] || mkdir -p path/to/folder
+      ```
+    OPERATOR_FILE
 
-    TEST_GHOSTTY_FILE_CONTENT = <<~GHOSTTY_FILE
+    TEST_SHEBANG_FILE_CONTENT = <<~SHEBANG_FILE
       ---
-      tags: ["TUI", "Terminal"]
+      tags: ["bash", "Notation", "Tips"]
       ---
+      # シェバン(shebang)
+      ```
+      # 例
+      ## bash
+      #!/usr/bin/env bash
+
+      ## zsh
+      #!/usr/bin/env zsh
+      ```
+    SHEBANG_FILE
+
+    TEST_TEST_FILE_CONTENT = <<~TEST_FILE
+      ---
+      tags: ["bash", "条件", "documentation"]
+      ---
+      ## test, [: 値の判定を行うコマンド
+
+      ### ドキュメントの探し方
+      ```bash
+      man test
+
+      # [ に man を適用してもドキュメントが読める
+      man [
+      ```
+    TEST_FILE
+
+    TEST_ZSH_FILE_CONTENT = <<~ZSH_FILE
+      ---
+      tags: ["zsh", "documentation", "Tips", "completion"]
+      ---
+      ## zsh: Mac OSのデフォルトシェル
+      - コマンド履歴の検索、補完機能、zshzle(自作の関数とキーボードの操作をバインドすることができるみたい)が重要
+
+      ## 履歴展開 (History Expansion)
+      - 最近のstringで始まるコマンドを履歴展開で補完して、実行したい場合
+          - `!"string"`まで入力して、`Tab`キーを押すと、該当のコマンドが展開される。該当のコマンドが正しいことを確認して実行ができる。
+      ```sh
+      $ !string
+      ```
+
+      - zsh-completions
+          - "zsh compinit: insecure directories"というwarningが出たら次を実行する
+          1. `compaudit`を実行
+          2. 信頼できないパスの一覧が出る。信頼できれば次を実行する
+              - `chmod go-w '/path/to/file'`
+              - `chmod -R go-w '/path/to/file'`
+
+      # ディレクトリ移動コマンドとzsh の設定
+      - 次の設定をdotfilesに記載してある
+      ```zsh
+      # cd すると自動でpushd する
+      setopt autopushd
+
+      # pushd に同じディレクトリを重複させない
+      setopt pushdignoredups
+      ```
+
+      - dirs, pushd, popdについて
+      ```
+      # デフォルトだとディレクトリの遷移が見にくいので-v をalias に設定する
+      alias dirs="dirs -v"
+
+      ## 数値の前に+ を付けなければいけないのが面倒...
+      # pushd +<number> でdirs -v で指定されたディレクトリに移動する
+      pushd +3
+
+      # popd +<number> でdir -v で指定されたディレクトリの履歴を消去する
+      popd +3
+      ```
+    ZSH_FILE
+
+    TEST_EMACS_FILE_CONTENT = <<~EMACS_FILE
+      ---
+      tags: ["TUI", "Tips"]
+      ---
+      ## Emacs: エディター
+      ### 基本
+      - メタキー: optionキーを使う
+          - 例: M-v: 前の画面へスクロールする
+              - optionキーとvキーを同時に押せばいい
+      - 設定上の問題で、ghosttyではメタキーが無効になっている
+
+      - Emacsを終了する
+          - C-x C-c
+      - コマンドを中断する
+          - C-g
+
+      ### 移動
+          - (*Vim): Vimの設定ファイルで同様の設定にしているキーバインド
+          - (!): 重要
+      - 画面のスクロール
+          - 次: C-v
+          - 前: M-v
+      - 段落単位でのの移動(!)
+          - 次: M-a
+          - 前: M-e
+      - 行の移動
+          - 次: C-n (*Vim)
+          - 前: C-p (*Vim)
+      - カーソルの移動
+          - 次: C-f
+          - 前: C-b
+      - 単語単位でのの移動
+          - 次: M-f
+          - 前: M-b
+      - 行頭、行末への移動
+          - 行頭: C-a
+          - 行末: C-e
+      - ファイルの先頭と最後へ移動
+          - 先頭: M-< (option + shift + ,)
+          - 最後: M-> (option + shift + .)
+
+      ### 移動２
+      - カーソルをウィンドウの一番上に移動させる
+          - C-u 0 C-l
+          - vimだと本来はHで同様の動作ができる
+              - Hは行頭へ移動するように変更している
+
+      ## コマンド操作
+      - Undo:
+          - C-x u
+          - C-_ (CTRL + Shift +「ろ」)
+          - C-/(効かない！)
+
+      ## 文字列検索
+          - C-s (Tmuxのメタキーに設定していて効かない！)
+
+      ## ウィンドウの操作
+      - ウィンドウを一つにする: C-x 1
+
+      ## 挿入・削除
+      - 挿入はカーソルを移動させて文字を入力すればいい
+      - 一文字ずつ削除
+          - DEL: 後
+          - C-d: 前
+
+
       ## 例
-      - 新規タブを作成
-      <kbd>⌘</kbd> + <kbd>T</kbd>
+      - 改行
+      <kbd>C</kbd> + <kbd>o</kbd>
+      - 先の行を消す
+      <kbd>C</kbd> + <kbd>k</kbd>
+      - 前の行を消す
+      <kbd>C</kbd> + <kbd>u</kbd>
+      - 単語を消す
+      <kbd>C</kbd> + <kbd>w</kbd>
+      - 一文字を消す
+      <kbd>C</kbd> + <kbd>h</kbd>
+    EMACS_FILE
 
-      - タブを移動
-          - <kbd>Shift</kbd> + <kbd>⌘</kbd> + <kbd>[</kbd>
-          - <kbd>Shift</kbd> + <kbd>⌘</kbd> + <kbd>]</kbd>
-    GHOSTTY_FILE
-
-    TEST_TIG_FILE_CONTENT = <<~TIG_FILE
+    TEST_LAZYGIT_FILE_CONTENT = <<~LAZYGIT_FILE
       ---
       tags: ["TUI", "Terminal", "git"]
       ---
-      ## Tig: gitの履歴などを確認できるTUI
-      ## 操作
-      - `O`: 画面を最大にする
-          - 差分画面(view-diff)で`O`を押すと画面が最大になる
+      ## lazygit: git status, git addなどの操作を簡単にするTUI
+      ### 基本
+      - <space>: stagedとuntrackedをトグルする
+      - e: 該当のファイルを編集する
+      - q: lazygitを閉じる
+      - ?: キーマッピングの一覧を見る
+          - <esc>でキーマッピングの画面を閉じる
 
-      ## Viewのスイッチ
-      `h`や`d`、`m`を押すとそれぞれに割り当てられたViewに切り替わる。詳細はview-help画面で確認すること
-    TIG_FILE
+      - 画面下部の方に主要なキーマッピングが載っているので要確認
+    LAZYGIT_FILE
 
-    TEST_CC_FILE_CONTENT = <<~CC_FILE
+    TEST_TMUX_FILE_CONTENT = <<~TMUX_FILE
       ---
-      tags: ["architecture", "metrics"]
+      tags: ["TUI", "Terminal"]
       ---
-      ## CC: Cyclomatic Complexity: 循環的複雑度(あるいはMcCabe)
-      ### 定義: M = E - N + 2P
-          - M: 循環的複雑度
-          - E: グラフのエッジ数 => 概して条件分岐の数のこと
-          - N: グラフのノード数 => if文の条件節のところの数か？
-          - P: グラフの連結部分 => 最終的な遷移状態の数のことだったかな？
+      ## tmux: Terminal Multiplexer
+      ### 例
+      - 10番目以降のwindowに移動する
+          - 番号を指定して移動する
+          `prefix + '`
+          - インタラクティブな移動
+          `prefix + w`
 
-      ### どれくらいが良いのか
-      1. Rubocop: デフォルトが7
-      2. 高橋寿一: 20以下
-      3. 「ソフトウェアアーキテクチャの基礎」: 業界的には10以下で、筆者としては5以下を推奨
-      => 言語による部分が大きいかも？　JavaとRubyならJavaの方が高くなるかもしれない。
-    CC_FILE
+      - セッション
+          - セッションに名前を付けて起動する
+              `tmux new -s <session-name>`
+          - 指定したセッションを起動する
+              `tmux attach -t <target-session>`
+          - 次のセッションに移動する
+              `prefix )`
+          - 前のセッションに移動する
+              `prefix (`
 
-    TEST_PRINCIPLES_FILE_CONTENT = <<~PRINCIPLES_FILE
-      ## Principles: プログラミングのアーキテクチャに関する原理原則
+              * target-sessionは次の順番で決まる
+              1. $ のついたsession ID
+              2. セッションの正確な名前
+              ...
 
-      ### コメントに変数のfooなどを書き込むことについて
-      - 次の原則に反する場合が多い
-          - コメントに実装の詳細を書かない
-              - Avoid implementation details in comments.
-          - 冗長なコメントを避ける
-              - Avoid redundant comments.
-          - 自己説明的なコードを優先する
-              - Prefer self-documenting code.
-          - コメントには、「what」ではなく「why」を書く
-              - Comments should explain why, not what.
-          - コメントとコードの内容を一致させる
-              - Keep comments in sync with the code.
-    PRINCIPLES_FILE
+          - セッションを一時終了する(Detach)
+              - `prefix + d`
+          - 直前のセッションに戻る(Attach)
+              - `tmux a` or `tmux attach`
+              1例: 間違ってDetachしたときは`tmux attach`で復元する
+              2例: 複数のセッションを起動させるとき、最初のセッションをDetachして、ターミナルで新しいtmuxを起動させる
+                  - その際は、tmuxに名前を付けると良さそう
+                  - ほとんど不具合を起こさない開発サーバーにtmux1を割り当てて、それ以外をtmux2にするとか?
 
-    TEST_COMPILER_MEMO_FILE_CONTENT = <<~COMPILER_MEMO_FILE
+
+      - ウィンドウ
+          - 全てのウィンドウの一覧を表示
+          `tmux list-windows`
+
+          - 現在開いているウィンドウを完全に終了する
+          `Ctrl + d`
+              - `prefix + d`としてしまうと、セッションがDetachとなるので注意すること
+
+          - ウィンドウを番号指定で閉じる
+          `tmux kill-window -t <session-name>:<window-number>`
+              - 例: 現在のセッションの５番目のウィンドウを閉じる
+              `tmux kill-window -t 5`
+
+          - ウィンドウの名前を変更する
+          `prefix + ,`
+
+      - その他
+          - tmuxのコマンド一覧
+          `tmux list-commands`
+
+      - tmuxのドキュメント
+          - tmux attachのドキュメントを探す
+          1. `man tmux`
+          2. `/attach-session`
+
+          - tmux newのドキュメントを探す
+          1. `tmux list-commnads | grep new`
+    TMUX_FILE
+
+    TEST_NULL_FILE_CONTENT = <<~NULL_FILE
+      ## null: 存在しない・無効であることを示す
+      ### 定義
+          - ref: https://developer.mozilla.org/ja/docs/Glossary/Null
+              > 存在しないまたは無効なオブジェクトやアドレスへの"ポインター参照"を表します。
+          - ヌルポインタ: https://ja.wikipedia.org/wiki/%E3%83%8C%E3%83%AB%E3%83%9D%E3%82%A4%E3%83%B3%E3%82%BF
+              > 何のオブジェクトも指していないことを表す特別なポインタの値
+
+      ### nullの分類
+      - nullには二つの分類がある
+          1. 未知(unknown)
+          2. 適用不能(Not Applicable, N/A)
+
+      ### 言語別のnull
+      - null: Java, JavaScript
+      - nil: Ruby, Go, Pasca
+      - None: Python
+      - (undefined): JavaScript
+          - ref: https://developer.mozilla.org/ja/docs/Glossary/Undefined
+    NULL_FILE
+
+    TEST_UNIT_TEST_FILE_CONTENT = <<~UNIT_TEST_FILE
       ---
-      tags: ["コンパイラ"]
+      tags: ["architecture", "metrics", "テスト", "単体テスト"]
       ---
-      ##  compiler-memo: 「コンパイラ」(Aho他) についてのメモ書きや演習問題
-      Aho. p.55
-      次の文法: S -> S S + | S S * | aについて
-      a) この文法によって、記号列aa+a*がどのようにして生成されるか
-      -)
-      S
-      -> S S *
-      -> S a *
-      -> S S + a *
-      -> a a + a *
+      ## Unit Test: 開発者向けの単体テストの手引き
+      1. これだけは開発者がやるべきテスト
+          1. 境界値テスト
+              - 入力値が0 < x <= 100なら-1, 0, 1, 99, 100, 101あたりのこと
+              - 入力値のエッジケースでもある
+          2. 状態遷移テスト
+              - 状態と遷移の二つを伴う機能の場合は、状態遷移テストが必要
+              - 状態遷移マトリックスを使用するとテストがしやすい
+          3. 組み合わせテスト
+              - 入力値が組み合わさって入力された場合など
 
-      b)
-        S --> S -----> S -> a
-           -> S -> a   S -> a
-           -> *        +
+      2. そもそも「コードベースの単体テスト」とは
+          - 「関数の網羅率を計測しロジックの確からしさを確認するホワイトボックステスト」
+          - 具体的には次の三つをテストする
+          1. プログラムを実行した場合、システム上異常な振る舞いを行わないこと
+              (null pointerや0による徐算など)
+          2. 入力値とそれに対応する期待値を出力すること => 同値分析か？
+          3. すべての分岐が正しく処理されること(境界値テスト)
+    UNIT_TEST_FILE
 
-      Aho. p.219
-      文法S => (S)S | eについて、例えばSを(S)Sで置き換えることを、導出するといい、S => (S)Sで表す
-      ex) S => (S)S => ((S)S)S => ((S)S)(S)S => ((S)(S)S)(S)S => (()())()
-
-      Aho. p.222
-      文脈自由文法: S => S S + | S S * | a
-      記号列: aa+a*
-
-      a) 最左導出とb) 最右導出
-      ) S => S S * => S S + S * まで導出して
-      a) => a S + S * => a a + S * => a a + a *
-
-      これは違う: b) => S S + a * => S a + a * => a a + a *
-      正解はb) S => S S * => S a * => S S + a * => S a + a * => a a + a *
-
-      左再帰
-      次のような文脈自由文法がある (p.207 - (4.1))
-      E => E + T | T
-      T => T * F | F
-      F => ( E ) | id
-      この文法は左再帰である。
-
-      左再帰を含む生成規則A => Aa | bは次のような非左再帰の生成規則によって置き換えられる。
-      a) A => Aa | b
-      b) A => bR
-         R => aR | e
-
-      これを使って(4.1)を次のように書き換える(4.14)
-      - 生成規則(Production Rule)
-      E  => T E'
-      E' => + T E' | e
-      T  => F T'
-      T' => * F T' | e
-      F => ( E ) | id
-
-      FIRST(E') = {+, e}
-      FIRST(T') = {*, e}
-      FIRST(F) = {(, id}
-      FIRST(E) = FIRST(T) = FIRST(F) = {(, id}
-      ## FIRST(E) -> FIRST(T E') -> FIRST(T)
-      ## FIRST(T) -> FIRST(F T') -> FIRST(F)
-
-      FOLLOW(E) = {), $}
-      FOLLOW(T) = FOLLOW(T') = {+, ), $}
-      FOLLOW(F) = {+, *, ), $}
-    COMPILER_MEMO_FILE
-
-    TEST_CHAPTER_3_FILE_CONTENT = <<~CHAPTER_3_FILE.freeze
+    TEST_SET_THE_TABLE_FILE_CONTENT = <<~SET_THE_TABLE_FILE
       ---
-      tags: ["Security", "HTTP"]
+      tags: ["テスト駆動開発", "AAA"]
       ---
-      # 第三章　Webセキュリティの基礎
-      ## HTTP
+      ## 前準備: 第18章から
+      - テストの基本パターン: AAA(Bill Wakeによる命名)
+          1. Arrange: 準備
+          2. Act: 実行
+          3. Assert: アサート
 
-      ### リクエストメッセージ
-      ```
-      ## 一行目はリクエストラインと呼ばれる
-      ### メソッド URL プロトコルバージョン
-      GET http://example.jp/31/31-001.php HTTP/1.1
-      ## 二行目以降はヘッダと呼ばれる
-      host: example.jp
-      User-Agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:129.0) Gecko/20100101 Firefox/129.0
-      Referer: https://example.jp/31/
-      ```
+      - Arrangeは重複するコードが多いが、Act, Assertは重複しない場合が多い
+          - そこで、setUpメソッドを利用して、テストごとにオブジェクトを作り直す
+          - 各テストごとは独立であるべきで、テスト間ごとに依存関係を作ってはならない
+    SET_THE_TABLE_FILE
 
-      ### レスポンスメッセージ
-      ```
-      ## ステータスライン
-      ### プロトコルバージョン ステータスコード テキストフレーズ
-      HTTP/1.1 200 OK
-      ## ヘッダ
-      ### 空行が現れるまでヘッダが続く
-      Date: Thu, 29 Aug 2024 20:10:30 GMT
-      ...
-      ## 空行
-
-      ## ボディ
-      <body>
-      5:10</body>
-      ```
-
-      ### POSTメソッドのリクエストメッセージ
-      ```
-      ## リクエストメッセージの抜粋
-      POST http://example.jp/31/31-003.php HTTP/1.1
-      Referer: https://example.jp/31/31-002.php
-      Content-Type: application/x-www-form-urlencoded
-      Content-Length: 63
-      host: example.jp
-      ## 空行
-
-      ## ボディ
-      name=%E6%A9%8B%E6%9C%AC&mail=aaa%40example.com&gender=%E7%94%B7
-      ```
-
-
-      ### hiddenパラメータのメリット
-      - hiddenは利用者自身からは書き換えできるが、情報漏洩や第三者からの書き換えに関しては堅牢
-      #{'    '}
-
-      ### ステートレスなHTTP認証
-      - HTTPには認証機能がサポートされている。これをHTTP認証と呼ぶ。
-      - 実装方式により、Basic認証やNTLM認証、Digest認証などがある。
-      - HTTPがステートレスなプロトコルであることから、HTTP認証もステートレスである。
-
-      ### Basic認証
-      - リクエストメッセージにAuthorizationヘッダを付与する。次の形式である。
-          - 一度認証に成功すると、ブラウザが自動的にAuthorizationヘッダを付与する。
-          - そのため、見かけ上は認証状態が保たれているように見えるが、実際にはリクエスト毎にIDとパスワードが送出されており、認証状態は保持されていない。
-          - このようにBasic認証はステートレスなので、ログアウトという概念もない。
-      ```
-      Authorization: Basic encode(<username>:<password>)
-      ```
-
-
-      ## クッキーとセッション管理
-      - HTTPはステートレスであるため、サーバー側では状態を保持しない。
-      - しかし、アプリケーションでは状態を保持したい要求がある。このようにアプリケーションの状態を覚えておくことをセッション管理という。
-      - このセッション管理をHTTPで実現するために、クッキーという仕組みが導入されている。
-
-      ### サンプルアプリケーションの例
-      - 最初のログイン画面を表示させると次のレスポンスが返ってくる。
-      ```
-      HTTP/1.1 200 OK
-      Content-Length: 279
-      Content-Type: text/html; charset=UTF-8
-      ## Webサーバーからブラウザに対してクッキー値を覚えるよう命令
-      Set-Cookie: PHPSESSID=8cc8e8cd9d99b775b22864e9b3650fc4
-      ```
-
-      - ログイン画面の「ログイン」ボタンをクリックすると、次のリクエストがブラウザからサーバーに送信される。
-      ```
-      POST http://example.jp/31/31-021.php HTTP/1.1
-      host: example.jp
-      Content-Type: application/x-www-form-urlencoded
-      Content-Length: 22
-      Referer: https://example.jp/31/31-020.php
-      ## 同じサイト(example.jp)にリクエストを送信する際は、覚えたクッキー値を送信する。
-      ## 有効期限が設定されていないクッキーは、ブラウザを終了させるまで有効。
-      Cookie: PHPSESSID=8cc8e8cd9d99b775b22864e9b3650fc4
-      ```
-
-      ### セッションIDに求められる要件
-      1. 第三者がセッションIDを推測できないこと
-          - 開発ツールの提供するセッション管理機構を利用すること
-      #{'    '}
-      2. 第三者からセッションIDを強制されないこと
-          - 認証後にセッションIDを変更すること
-      #{'    '}
-      3. 第三者にセッションIDが漏洩しないこと
-          - クッキーのDomain属性は原則として設定しない
-          - クッキーのHttpOnly属性は基本的に設定する
-
-      ## 受動的攻撃と同一オリジンポリシー
-
-      ### 受動的攻撃
-      - Webサイトの利用者に罠を仕掛けるなどの攻撃手法。
-          - ブラウザとWebサイトのそれぞれで対策を行う必要がある。
-
-      ### ブラウザのセキュリティ機能 - サンドボックスという考え方
-      - JavaScriptのサンドボックス
-          - ローカルファイルへのアクセス禁止
-          - プリンタなどの資源の利用禁止 (画面表示は可能)
-          - ネットワークアクセスの制限 (同一オリジンポリシー)
-      - 異なるホストのJavaScriptからのアクセスは拒否される。
-      #{'    '}
-      #### 同一オリジンである条件
-      - URLのホストが一致している
-      - スキーム(プロトコル)が一致している
-      - ポート番号が一致している
-
-      ### JavaScript以外のクロスドメインアクセス
-      - frame要素とiframe要素
-          - iframe(frame)要素はクロスドメインのアクセスができる。
-      #{'    '}
-      - img要素
-          - img要素のsrc属性はクロスドメインの指定が可能。
-      #{'    '}
-      - script要素
-          - script要素にsrc属性を指定すると他のサイトからJavaScriptを読み込むことができる。
-      #{'    '}
-      - CSS
-          - CSSはクロスドメインでの読み込みができる。
-      #{'    '}
-      - form属性のaction要素
-          - form属性のaction要素もクロスドメインの指定ができる。また、formの送信はJavaScriptから常に操作できる。これを悪用した攻撃手法がクロスサイト・リクエストフォージェリ(CSRF)
-      #{'    '}
-
-      ## CORS(Cross-Origin Resource Sharing)
-      - 同一オリジンポリシーの制限を超えて、サイト間でデータのやり取りをするための仕様。
-      - シンプルなリクエストの場合は、次のHTTPレスポンスヘッダを付与して送信する。
-
-      ```
-      Access-Control-Allow-Origin: http://example.jp
-      ```
-      - シンプルでないリクエストの場合、ブラウザはプリフライトリクエストというHTTPリクエストを送信する。
-      - クッキーなどの認証用のヘッダを伴うクロスオリジンリクエストは、次の両方を満たす必要がある。
-          - XMLHttpRequestオブジェクトのwithCredentialsプロパティをtrueにする
-          - レスポンスヘッダとしてAccess-Control-Allow-Credentials: trueを返す
-    CHAPTER_3_FILE
-
-    TEST_COMMIT_MESSAGES_FILE_CONTENT = <<~COMMIT_MESSAGES_FILE
+    TEST_CHAT_FILE_CONTENT = <<~CHAT_FILE
       ---
-      tags: ["English", "Messages", "git"]
+      tags: ["English", "Messages"]
       ---
-      ## Commit messages: コミットメッセージ向け
-      ### エラーの解消
-      - Suppressed unused-export warnings
+      ## Chat: 英語でチャットするとき
+      ### 読み書きの能力を示す
+      1. It's no problem for you to write a review in English
+      2. I have a basic command of reading and writing in English.
+    CHAT_FILE
 
-      ### 定数と型を集約化
-      - Consolidate constants and types for the report domain
-
-      ### hooksから純粋関数を切り分け
-      - Extract pure utility functions from hooks
-
-      ## コミットメッセージ例文集
-      - URL: https://gist.github.com/mono0926/e6ffd032c384ee4c1cef5a2aa4f778d7
-
-      ### 追加: Add
-      - メソッドや機能、ファイルやオプションを追加したときに使う
-      - "Add ~ to/for ~"の形式が多い
-      #### 例
-      - Add Throws flag and ThrowsLoc to AbstractFunctionDecl
-      - Add build script
-      - Add a typealias to avoid a build ordering dependency between projects
-      - Add a helper method mayHaveOpenedArchetypeOperands to SILInstruction
-
-      ### 切り替え: Use ~ instead of ~
-      - 何かを別のものに切り替えた場合は"Use ~ instead of ~"を使うことが多いようだ
-      - また、"Change ~ to ~"も使う
-      #### 例
-      - Use arrays instead of while loops
-      - Use weak pointer instead of manual bookkeeping
-      - Change all uses of 'CInt' to 'Int32' in the SDK overlay
-      - Change Integer#year to return a Fixnum instead of a Float to improve consistency
-
-      ### 対応/制限解除/可能
-      - Add support for/Make it possible to/Allowを使う
-      #### 例
-      - Add support for closure contexts to readMetadataFromInstance()
-          - 該当の関数がクロージャのコンテキストを取り扱えるようにした
-      - Add support for activating and deactivating package-specific keymaps
-      - Add support for launching HTML files directly
-      - Make it possible to call `reflect` multiple times
-      - Make it possible to set a data type for variables that come out of constants
-          - 定数の結果から出てくる変数に型を適用した
-      - Allow pane to be shrunk independently of its contents' width
-          - ペインをコンテンツ幅と独立して縮小できるようにした
-
-      ### 使用: Use
-      - Useを使う。前置詞/接続詞としてfor, in, ifなどを使う
-      #### 例
-      - Use const for util require
-      - Use unique text editor title in window and tab titles
-      - Use an empty object if metadata is ~null
-      - Use target_link_libraries for fat executable dependencies
-
-      ### 改良
-      - Make O CかImproveを使う
-      #### 例
-      - Make the clone function more generic
-      - Make IO faster for v8 compile cache
-      - Make model constructor argument to addViewProvider optional
-      - Make Browser::Quit more robust
-      - Make Menu.getApplicationMenu() public
-      - Improve incompatible native module error message
-      - Improve readability of multi-line command
-      - Improve folds behavior when duplicating lines
-      - Improve deprecated message on webPreferences options
-
-      ### 制御/制限/制約
-      - Don't ~かAvoidを使う。Don't use ~ が多い
-      #### 例
-      - Don't bail reading a metadata instance if swift_isaMask isn't available
-      - Don't exit until the parent asks for an instance
-      - Don't use MatchesExtension for matching filters
-      - Don't use ES6 class for AutoUpdater windows class
-      - Avoid "distinct" if a subquery has already materialized
-      - Avoid infinite recursion when bad values are passed to tz aware fields
-
-      ### Emit
-      - データの出力や生成など。
-      #### 例
-      - Emit field metadata for @objc classes
-      - Emit reflection info for protocols
-
-      ### テストの追加: Assert
-      - Add assert/assertions/asserts forを使う
-      #### 例
-      - Add assert for role with app name in label
-      - Add assertions for no available bookmark
-      - Add asserts for properties
-      - Add assert statement for debugging
-
-      ### 除去: 不要コード・ロジック・オブジェクト
-      - Removeを使う
-      - * trailing: 末尾(の)
-      #### 例
-      - Remove some dead code
-      - Remove unused variables
-      - Remove unnecessary line feeds
-      - Remove trailing whitespace
-      - Remove debug statement
-      - Remove redundant mapType{Into,OutOf}Context() calls
-
-      ### 移動: コードの移動
-      - Moveを使う
-      #### 例
-      - Move function signature analysis to a Util
-      - Move markInvalidGenericSignature() to a method on TypeChecker
-
-      ### リネーム: 名前の修正
-      - "Rename ~ to ~"とする
-      #### 例
-      - Rename environment -> environmentHelpers
-      - Rename watchProjectPath to watchProjectPaths
-      - Rename generic arguments
-      - fullVersion -> writeFullVersion
-
-      ### 微修正・タイポの修正
-      - Fixを使う。その他、Add missing名詞、なども使う。
-      #### 例
-      - Fix typos
-      - Fix a typo
-      - Fix a test
-      - Fix typo in DevTools Extensions tutorial
-      - Fix includes order
-      - Fix wrong markdown
-      - Add missing return
-      - Add missing period in comment
-
-      ### バグ・動作の修正
-      WIP
-    COMMIT_MESSAGES_FILE
-
-    TEST_PROMPT_AI_FILE_CONTENT = <<~PROMPT_AI_FILE
+    TEST_PHONETIC_FILE_CONTENT = <<~PHONETIC_FILE
       ---
-      tags: ["English", "AI prompt"]
+      tags: ["English", "Vocabulary", "phonetic", "keyboard"]
       ---
-      ## Prompt AI: AIとの対話用
-      ### 修正依頼
-          - エラーがあれば直してほしい
-      1. Please fix any errors. -> 少し丁寧
-      2. Fix any errors if found. -> 自然
+      ## Phonetic: 発音記号とその打ち方
+      - ∫: opt + b
+          - 無声後部歯茎摩擦音(むせいこうぶ しけいまさつおん)
+          - voiceless postalveolar fricative
+      - ú: (opt + e) + u
+          - アキュートアクセント、アクサンテギュ
+    PHONETIC_FILE
 
-      ### 出力して欲しい・AIが読みやすい形で
-          - AIが読みやすいようにpbcopyに渡して
-      - Please pipe the output to pbcopy in an AI-readable format.
-    PROMPT_AI_FILE
-
-    TEST_VOCABULARY_ABOUT_COMPUTER_FILE_CONTENT = <<~VOCABULARY_ABOUT_COMPUTER_FILE
+    TEST_REVIEW_FILE_CONTENT = <<~REVIEW_FILE
       ---
-      tags: ["English", "Vocabulary"]
+      tags: ["English", "Messages"]
       ---
-      ## Vocabulary about computer: 計算機科学に関する英単語
-      - Instance: 例、実例
-          - プログラミングだと具体的なオブジェクトのことをいう
+      ## Review: レビューに関するやり取り
 
-      - 認証と認可
-          - Authentication: 認証
-              - 利用者が本人であることを確認すること
-          - Authorization: 認可
-              - 認証された利用者に権限を与えること
+      ### レビューを見てもらうとき
+      1. Could you review my PR at your Convenience?
+      2. Could you take a look at my PR when you get a chance?
 
+      ### 再レビュー
+      1. Could you re-review my PR when you get a chance?
+      2. Could you re-review my PR and also check this when you get a chance?
+          a. これも見てほしい、のニュアンス
 
-      ### 用語集
-      - WikipediaのGlossary of computer science
-          - https://en.wikipedia.org/wiki/Glossary_of_computer_science
-    VOCABULARY_ABOUT_COMPUTER_FILE
+      ### 指摘事項の修正
+      1. Updated the code based on feedback from AI.
 
-    TEST_VOCABULARY_FILE_CONTENT = <<~VOCABULARY_FILE
+      ### PRの説明
+      1. This PR only changes the folder structure for domain/report.
+      2. This PR fixes the bug in report list table.
+    REVIEW_FILE
+
+    TEST_DIVISION_FILE_CONTENT = <<~DIVISION_FILE
       ---
-      tags: ["English", "Vocabulary"]
+      tags: ["English", "Vocabulary", "演算"]
       ---
-      ## Vocabulary: 英単語帳
-      - opaque: 不透明な, not able to be seen through
-    VOCABULARY_FILE
+      #### Division: 割り算に関する英語とCSへの応用
+          - wikipedia: https://en.wikipedia.org/wiki/Division_(mathematics)
+      - divident: 割られる数(What is being divided)
+      - divisor: 割る数、除数; 約数
+      - quotient: 商 -> / バックスラッシュで求める
+      - remainder: 余り、余剰 -> % パーセントで求める
+    DIVISION_FILE
+
+    TEST_POEM_FILE_CONTENT = <<~POEM_FILE
+      ---
+      tags: ["English", "Vocabulary", "poem", "books"]
+      ---
+      ## Vocabulary about books: 洋書に関する英単語
+      ### Sunflower Sutra
+      - Allen Ginsberg
+      - the banks of the tincan banana dock
+          - bank: 土手、堤防、築堤、河岸、ほとり
+          - tincan: ブリキ缶、空き缶
+          - dock: 波止場、埠頭
+      - ?: a Southern Pacific locomotive
+      - ?: the box house hills
+      - a busted rusty iron pole
+          - bust: 破裂する(させる)、壊す、潰す
+          - rusty: 錆びた、錆色の
+      - bleak and blue and sad-eyed
+          - bleak: 荒涼とした
+      - gnarl: n - (木の)節、こぶ、vi - ねじる、ねじ曲げる;節ができる
+      - Frisco peaks: ユタ州のあたりにある山脈
+      - hermit: 隠者、遁世者、世捨て人;(特に初期キリスト教の)隠修士
+      - rheum /rú:m/: 粘膜の水性分泌物(涙、唾液、鼻汁など);カタル、感冒;(古)涙
+          - rheumy-eyed => 涙目
+
+      ###
+      #### Early Shôwa and war in the Pacific
+      - simmer: ぐつぐつ煮える、今にも沸騰(爆発)しようとしている、(いらいらなどが)たまる、鬱積する、くすぶる
+      - chic /∫í:k/: シック、流行
+      - euphemism: 婉曲法
+      - prostitute: n - 売春婦、vt - 売春させる
+    POEM_FILE
 
     TEST_PAREN_FILE_CONTENT = <<~PAREN_FILE
       ---
@@ -2560,6 +2209,96 @@ module Memo
       - 儚い
           - 空しい
     RUIGO_FILE
+
+    TEST_GROUP_FILE_CONTENT = <<~GROUP_FILE
+      ---
+      tags: ["数学", "代数学", "群", "group"]
+      ---
+      ## Group: 代数学における群
+      ### 同値関係 => 商集合
+      - 同値関係: 集合A上の二項関係Rが、反射律、対称律、推移律を満たすとき、RはA上の同値関係という
+      - 同値類: 集合A上の同値関係~とAの元aについて、aと同値な元の集合を同値類という
+      - 商集合: 同値関係~を持つ集合Aについて、その同値類の集合を商集合といい、A/~で表す
+
+      ### 演算 => 半群
+      - 演算: 集合Gについて、直積G*GからGへの写像のことG上の演算という
+      - 代数系: 集合Gに演算fが定義されている場合、(G, f)を代数系という
+      - 位数: 集合Gの大きさ|G|のことを位数という
+      - 半群: 結合法則を満たす代数系のことを半群という。
+      - 可換: 交換法則のこと
+      - 単位元: 代数系(G, o)のある元eが、任意の元aについて、`e o a = a o e = a`を満たす場合、eをGの単位元という
+      - モノイド: 単位元をもつ半群のことをモノイドという
+
+      ### 群
+      - 群: 結合法則を満たし、単位元が存在し、任意の元について逆元を持つ代数系のことを群という
+          - 半群 ⊂ モノイド ⊂ 群
+          - 逆元: a o a^-1 = a^-1 o 1 = eを満たすGの元a^-1のことを逆元という
+      - 可換群: 交換法則を満たす群のことを可換群という。アーベル群ともいう
+          - 例: 整数全体の集合Z上の足し算について、代数系(Z, +)は可換群となる
+          - 例2: Z/6Z
+              1. mod6での足し算を考える。例えば、2+4=0, 4+5=3
+              2. この演算(Z/6Z, +)は可換群となる => 位数6の有限アーベル群という
+      - Zm: 商集合Z/mZをZmと表すことがある
+
+      ### 部分群
+      - 部分群: 群(G, o)の部分集合がGの演算oで閉じていて群となっているとき、その集合を部分群という
+      - 巡回群: 巡回群と生成元。定義だけだとよく分からない。
+          - 例: 群(Z, +)において、元1は生成元となる
+              - <= 演算+と元1だけで、他の任意の元を表すことができる
+              - <= そのような生成元があるような群を巡回群というと思われる
+              - 例2: Z/6Zは位数6の巡回群である
+
+      ### 準同型写像
+      - 準同型写像: 次の写像fをG1からG2への群準同型写像という
+          1. 群G1 = (G1, o1)から群G2 = (G2, o2)への写像fが、
+          2. 任意のG1に含まれるa, bについて、
+          3. `f(a o1 b) = f(a) o2 f(b)`を満たすとき
+      - 同型写像: 全単射の準同型写像のことをいう
+
+      ### 核と像
+      - 核: 群G1からG2への準同型写像fについて、fでG2の単位元にうつされる元の全体をfの核という
+          - `Ker f := f^-1(e) = { x ∈ G1 | f(x) = e }`と表せる `Ker f ⊂ G1`である
+      - 像: fによるG1の元の像の全体を像とよぶ
+          - `Im f := f(G1) { f(x) | x ∈ G1 }`と表せる。`Im f ⊂ G2`である
+
+      - 例: 群G1 = (Z/6Z, +6)と群G2 = (Z/3Z, +3)を考える
+          1. 写像fについて、0~2 -> 0~2, 3~5 -> 0~2に写す写像を考える
+              a. それぞれの元を3で割った余りである
+          2. このとき、f(a+6b) = f(a) +3 f(b)を満たし、fは準同型写像である
+          3. 核はKer f = {0, 3}、像はIm f = {0, 1, 2}となる
+
+      ### 準同型定理
+      - 余剰群G/Ker f はIm fと同型になる
+    GROUP_FILE
+
+    TEST_RING_FILE_CONTENT = <<~RING_FILE
+      ---
+      tags: ["数学", "代数学", "環", "ring"]
+      ---
+      ## Group: 代数学における環
+      ### 群と環
+      - 群は一つの演算、環は二つの演算が対象
+
+      ### 環
+      - 環: 次の三つの条件を満たす代数系(R, +, ・)のことをいう
+          a. (R, +)は可換群である
+          b1. (R, ・)について、0でない単位元がある
+          b2. (R, ・)について、結合法則が成り立つ
+          c. 二つの演算に対して、分配法則が成り立つ
+      - 可換環: 環の条件に次のd.を加えたものをいう
+          d. 二つの演算に対して、交換法則が成り立つ
+          - 例: 代数系(Z, +, ・)は可換環である
+              - 整数環または有理数環と呼ばれるものである。その他、剰余環などがある。
+      - 可逆元: 乗法での逆元ab = ba = 1となるようなb := a^-1を可逆元とよぶ
+      - 乗法群: 環Rの可逆元全体のことをいう。環Rの可逆元の全体集合は群になるため。R^×またはR^*と表す
+      - 零因子: 次の左零因子と右零因子のことをいう
+          - 左零因子: ab = 0 (b != 0)なるaのこと
+          - 右零因子: ab = 0 (a != 0)なるbのこと
+      - 整域: 0以外に零因子を持たない可換環のこと
+          - 例1: 整数環(Z, +, ・)は整域である
+          - 例2: 環(Z/6Z, +, ・)は聖域ではない
+              - `2*3 = 0`となるため
+    RING_FILE
 
     TEST_MOCK_DATA_SEED = [
       {
@@ -2640,7 +2379,7 @@ module Memo
         parent_directory: '/Users/hy/repo/memorandum/memo/cli/core/builtin/',
         relative_path: 'cli/core/builtin/',
         filename: 'builtin',
-        file_content: TEST_BUILTIN_FILE_CONTENT,
+        file_content: TEST_CLI_CORE_BUILTIN__FILE_CONTENT,
         tags: ['bash', 'CLI', 'builtin', 'Command inspection']
       },
       {
@@ -2964,7 +2703,7 @@ module Memo
         parent_directory: '/Users/hy/repo/memorandum/memo/lang/javascript/',
         relative_path: 'lang/javascript/',
         filename: 'array',
-        file_content: TEST_LANG_JAVASCRIPT__FILE_CONTENT,
+        file_content: TEST_ARRAY_FILE_CONTENT,
         tags: %w[JavaScript 配列 データ構造]
       },
       {
@@ -3005,129 +2744,138 @@ module Memo
       },
       {
         target_dir: '/Users/hy/repo/memorandum/memo/',
-        absolute_path: '/Users/hy/repo/memorandum/memo/lang/python/uv.md',
+        absolute_path: '/Users/hy/repo/memorandum/memo/lang/python/tips.md',
         parent_directory: '/Users/hy/repo/memorandum/memo/lang/python/',
         relative_path: 'lang/python/',
-        filename: 'uv',
-        file_content: TEST_UV_FILE_CONTENT,
-        tags: ['CLI', 'Python', 'Package Manager', 'Project Manager']
+        filename: 'tips',
+        file_content: TEST_LANG_PYTHON__FILE_CONTENT,
+        tags: %w[Python for文 tips]
       },
       {
         target_dir: '/Users/hy/repo/memorandum/memo/',
-        absolute_path: '/Users/hy/repo/memorandum/memo/lang/ruby/array.md',
+        absolute_path: '/Users/hy/repo/memorandum/memo/lang/ruby/arguments.md',
         parent_directory: '/Users/hy/repo/memorandum/memo/lang/ruby/',
         relative_path: 'lang/ruby/',
-        filename: 'array',
-        file_content: TEST_LANG_RUBY__FILE_CONTENT,
-        tags: %w[Ruby 配列 Creation Concatenation データ構造]
+        filename: 'arguments',
+        file_content: TEST_ARGUMENTS_FILE_CONTENT,
+        tags: %w[Ruby 引数 TODO]
       },
       {
         target_dir: '/Users/hy/repo/memorandum/memo/',
-        absolute_path: '/Users/hy/repo/memorandum/memo/lang/ruby/bit.md',
+        absolute_path: '/Users/hy/repo/memorandum/memo/lang/ruby/assignment.md',
         parent_directory: '/Users/hy/repo/memorandum/memo/lang/ruby/',
         relative_path: 'lang/ruby/',
-        filename: 'bit',
-        file_content: TEST_BIT_FILE_CONTENT,
-        tags: %w[Ruby ビット演算]
+        filename: 'assignment',
+        file_content: TEST_ASSIGNMENT_FILE_CONTENT,
+        tags: %w[Ruby 配列 演算子式 初期化]
       },
       {
         target_dir: '/Users/hy/repo/memorandum/memo/',
-        absolute_path: '/Users/hy/repo/memorandum/memo/lang/ruby/class.md',
+        absolute_path: '/Users/hy/repo/memorandum/memo/lang/ruby/bundle.md',
         parent_directory: '/Users/hy/repo/memorandum/memo/lang/ruby/',
         relative_path: 'lang/ruby/',
-        filename: 'class',
-        file_content: TEST_CLASS_FILE_CONTENT,
-        tags: %w[Ruby memo-summary]
+        filename: 'bundle',
+        file_content: TEST_BUNDLE_FILE_CONTENT,
+        tags: ['CLI', 'Ruby', 'Project Manager', 'Dependency Management']
       },
       {
         target_dir: '/Users/hy/repo/memorandum/memo/',
-        absolute_path: '/Users/hy/repo/memorandum/memo/lang/ruby/gem.md',
+        absolute_path: '/Users/hy/repo/memorandum/memo/lang/ruby/compare.md',
         parent_directory: '/Users/hy/repo/memorandum/memo/lang/ruby/',
         relative_path: 'lang/ruby/',
-        filename: 'gem',
-        file_content: TEST_GEM_FILE_CONTENT,
-        tags: ['CLI', 'Ruby', 'Package Manager']
+        filename: 'compare',
+        file_content: TEST_COMPARE_FILE_CONTENT,
+        tags: %w[Ruby 比較]
       },
       {
         target_dir: '/Users/hy/repo/memorandum/memo/',
-        absolute_path: '/Users/hy/repo/memorandum/memo/lang/ruby/minitest.md',
+        absolute_path: '/Users/hy/repo/memorandum/memo/lang/ruby/index.md',
         parent_directory: '/Users/hy/repo/memorandum/memo/lang/ruby/',
         relative_path: 'lang/ruby/',
-        filename: 'minitest',
-        file_content: TEST_MINITEST_FILE_CONTENT,
-        tags: ['Ruby', 'Testing Framework']
+        filename: 'index',
+        file_content: TEST_INDEX_FILE_CONTENT,
+        tags: %w[Ruby Idiom]
       },
       {
         target_dir: '/Users/hy/repo/memorandum/memo/',
-        absolute_path: '/Users/hy/repo/memorandum/memo/lang/ruby/print.md',
+        absolute_path: '/Users/hy/repo/memorandum/memo/lang/ruby/module.md',
         parent_directory: '/Users/hy/repo/memorandum/memo/lang/ruby/',
         relative_path: 'lang/ruby/',
-        filename: 'print',
-        file_content: TEST_PRINT_FILE_CONTENT,
-        tags: %w[Ruby print 配列 比較 標準出力]
+        filename: 'module',
+        file_content: TEST_MODULE_FILE_CONTENT,
+        tags: %w[Ruby TODO]
       },
       {
         target_dir: '/Users/hy/repo/memorandum/memo/',
-        absolute_path: '/Users/hy/repo/memorandum/memo/lang/ruby/ri.md',
+        absolute_path: '/Users/hy/repo/memorandum/memo/lang/ruby/rake.md',
         parent_directory: '/Users/hy/repo/memorandum/memo/lang/ruby/',
         relative_path: 'lang/ruby/',
-        filename: 'ri',
-        file_content: TEST_RI_FILE_CONTENT,
+        filename: 'rake',
+        file_content: TEST_RAKE_FILE_CONTENT,
+        tags: ['Ruby', 'Task Runner']
+      },
+      {
+        target_dir: '/Users/hy/repo/memorandum/memo/',
+        absolute_path: '/Users/hy/repo/memorandum/memo/lang/ruby/ruby.md',
+        parent_directory: '/Users/hy/repo/memorandum/memo/lang/ruby/',
+        relative_path: 'lang/ruby/',
+        filename: 'ruby',
+        file_content: TEST_RUBY_FILE_CONTENT,
         tags: %w[Ruby CLI documentation]
       },
       {
         target_dir: '/Users/hy/repo/memorandum/memo/',
-        absolute_path: '/Users/hy/repo/memorandum/memo/lang/ruby/setup.md',
+        absolute_path: '/Users/hy/repo/memorandum/memo/lang/ruby/string.md',
         parent_directory: '/Users/hy/repo/memorandum/memo/lang/ruby/',
         relative_path: 'lang/ruby/',
-        filename: 'setup',
-        file_content: TEST_SETUP_FILE_CONTENT,
-        tags: %w[Ruby setup]
+        filename: 'string',
+        file_content: TEST_STRING_FILE_CONTENT,
+        tags: %w[Ruby string Creation Concatenation データ構造]
       },
       {
         target_dir: '/Users/hy/repo/memorandum/memo/',
-        absolute_path: '/Users/hy/repo/memorandum/memo/lang/ruby/struct.md',
+        absolute_path: '/Users/hy/repo/memorandum/memo/lang/ruby/type-check.md',
         parent_directory: '/Users/hy/repo/memorandum/memo/lang/ruby/',
         relative_path: 'lang/ruby/',
-        filename: 'struct',
-        file_content: TEST_STRUCT_FILE_CONTENT,
-        tags: %w[Ruby 連想配列 構造体 データ構造 値オブジェクト]
+        filename: 'type-check',
+        file_content: TEST_TYPE_CHECK_FILE_CONTENT,
+        tags: %w[Ruby 型検査]
       },
       {
         target_dir: '/Users/hy/repo/memorandum/memo/',
-        absolute_path: '/Users/hy/repo/memorandum/memo/lang/ruby/yard.md',
-        parent_directory: '/Users/hy/repo/memorandum/memo/lang/ruby/',
-        relative_path: 'lang/ruby/',
-        filename: 'yard',
-        file_content: TEST_YARD_FILE_CONTENT,
-        tags: ['Ruby', 'Generate documentation']
+        absolute_path: '/Users/hy/repo/memorandum/memo/lang/test-assertion.md',
+        parent_directory: '/Users/hy/repo/memorandum/memo/lang/',
+        relative_path: 'lang/',
+        filename: 'test-assertion',
+        file_content: TEST_TEST_ASSERTION_FILE_CONTENT,
+        tags: ['テストコード']
       },
       {
         target_dir: '/Users/hy/repo/memorandum/memo/',
-        absolute_path: '/Users/hy/repo/memorandum/memo/markdown.md',
-        parent_directory: '/Users/hy/repo/memorandum/memo/',
-        relative_path: './',
-        filename: 'markdown',
-        file_content: TEST_MARKDOWN_FILE_CONTENT,
-        tags: ['記法']
-      },
-      {
-        target_dir: '/Users/hy/repo/memorandum/memo/',
-        absolute_path: '/Users/hy/repo/memorandum/memo/meta/memo-summary.md',
+        absolute_path: '/Users/hy/repo/memorandum/memo/meta/format.md',
         parent_directory: '/Users/hy/repo/memorandum/memo/meta/',
         relative_path: 'meta/',
-        filename: 'memo-summary',
-        file_content: TEST_MEMO_SUMMARY_FILE_CONTENT,
-        tags: %w[meta summary]
+        filename: 'format',
+        file_content: TEST_FORMAT_FILE_CONTENT,
+        tags: %w[meta format]
       },
       {
         target_dir: '/Users/hy/repo/memorandum/memo/',
-        absolute_path: '/Users/hy/repo/memorandum/memo/neovim/command.md',
+        absolute_path: '/Users/hy/repo/memorandum/memo/neovim/buffer.md',
         parent_directory: '/Users/hy/repo/memorandum/memo/neovim/',
         relative_path: 'neovim/',
-        filename: 'command',
-        file_content: TEST_COMMAND_FILE_CONTENT,
-        tags: ['neovim', 'Command Line Mode']
+        filename: 'buffer',
+        file_content: TEST_BUFFER_FILE_CONTENT,
+        tags: ['neovim', 'buffer', 'Command Line Mode']
+      },
+      {
+        target_dir: '/Users/hy/repo/memorandum/memo/',
+        absolute_path: '/Users/hy/repo/memorandum/memo/neovim/commenting.md',
+        parent_directory: '/Users/hy/repo/memorandum/memo/neovim/',
+        relative_path: 'neovim/',
+        filename: 'commenting',
+        file_content: TEST_COMMENTING_FILE_CONTENT,
+        tags: ['neovim', 'Comment Out', 'documentation']
       },
       {
         target_dir: '/Users/hy/repo/memorandum/memo/',
@@ -3137,6 +2885,15 @@ module Memo
         filename: 'keymap',
         file_content: TEST_KEYMAP_FILE_CONTENT,
         tags: %w[neovim keymapping]
+      },
+      {
+        target_dir: '/Users/hy/repo/memorandum/memo/',
+        absolute_path: '/Users/hy/repo/memorandum/memo/neovim/plugin/lspconfig.md',
+        parent_directory: '/Users/hy/repo/memorandum/memo/neovim/plugin/',
+        relative_path: 'neovim/plugin/',
+        filename: 'lspconfig',
+        file_content: TEST_LSPCONFIG_FILE_CONTENT,
+        tags: %w[neovim plugin lsp]
       },
       {
         target_dir: '/Users/hy/repo/memorandum/memo/',
@@ -3176,210 +2933,210 @@ module Memo
       },
       {
         target_dir: '/Users/hy/repo/memorandum/memo/',
-        absolute_path: '/Users/hy/repo/memorandum/memo/neovim/text-objects.md',
+        absolute_path: '/Users/hy/repo/memorandum/memo/neovim/tips.md',
         parent_directory: '/Users/hy/repo/memorandum/memo/neovim/',
         relative_path: 'neovim/',
-        filename: 'text-objects',
-        file_content: TEST_TEXT_OBJECTS_FILE_CONTENT,
-        tags: ['neovim', 'Normal Mode', 'Operator']
+        filename: 'tips',
+        file_content: TEST_NEOVIM__FILE_CONTENT,
+        tags: %w[neovim Tips Motion]
       },
       {
         target_dir: '/Users/hy/repo/memorandum/memo/',
-        absolute_path: '/Users/hy/repo/memorandum/memo/neovim/virtual-text.md',
-        parent_directory: '/Users/hy/repo/memorandum/memo/neovim/',
-        relative_path: 'neovim/',
-        filename: 'virtual-text',
-        file_content: TEST_VIRTUAL_TEXT_FILE_CONTENT,
-        tags: ['neovim']
+        absolute_path: '/Users/hy/repo/memorandum/memo/react.md',
+        parent_directory: '/Users/hy/repo/memorandum/memo/',
+        relative_path: './',
+        filename: 'react',
+        file_content: TEST_REACT_FILE_CONTENT,
+        tags: ['Frontend']
       },
       {
         target_dir: '/Users/hy/repo/memorandum/memo/',
-        absolute_path: '/Users/hy/repo/memorandum/memo/security/web/session.md',
-        parent_directory: '/Users/hy/repo/memorandum/memo/security/web/',
-        relative_path: 'security/web/',
-        filename: 'session',
-        file_content: TEST_SESSION_FILE_CONTENT,
-        tags: %w[Security Web Session Cookie 考察]
-      },
-      {
-        target_dir: '/Users/hy/repo/memorandum/memo/',
-        absolute_path: '/Users/hy/repo/memorandum/memo/setting/dockerfile.md',
+        absolute_path: '/Users/hy/repo/memorandum/memo/setting/docker-compose.md',
         parent_directory: '/Users/hy/repo/memorandum/memo/setting/',
         relative_path: 'setting/',
-        filename: 'dockerfile',
-        file_content: TEST_DOCKERFILE_FILE_CONTENT,
+        filename: 'docker-compose',
+        file_content: TEST_DOCKER_COMPOSE_FILE_CONTENT,
         tags: ['Docker']
       },
       {
         target_dir: '/Users/hy/repo/memorandum/memo/',
-        absolute_path: '/Users/hy/repo/memorandum/memo/setting/makefile.md',
+        absolute_path: '/Users/hy/repo/memorandum/memo/setting/editorconfig.md',
         parent_directory: '/Users/hy/repo/memorandum/memo/setting/',
         relative_path: 'setting/',
-        filename: 'makefile',
-        file_content: TEST_MAKEFILE_FILE_CONTENT,
-        tags: ['Task Runner']
+        filename: 'editorconfig',
+        file_content: TEST_EDITORCONFIG_FILE_CONTENT,
+        tags: ['formatter']
       },
       {
         target_dir: '/Users/hy/repo/memorandum/memo/',
-        absolute_path: '/Users/hy/repo/memorandum/memo/shell/bash/bash.md',
+        absolute_path: '/Users/hy/repo/memorandum/memo/setting/mise.md',
+        parent_directory: '/Users/hy/repo/memorandum/memo/setting/',
+        relative_path: 'setting/',
+        filename: 'mise',
+        file_content: TEST_MISE_FILE_CONTENT,
+        tags: ['toml', 'duplicated filenames', 'Tips']
+      },
+      {
+        target_dir: '/Users/hy/repo/memorandum/memo/',
+        absolute_path: '/Users/hy/repo/memorandum/memo/shell/bash/builtin.md',
         parent_directory: '/Users/hy/repo/memorandum/memo/shell/bash/',
         relative_path: 'shell/bash/',
-        filename: 'bash',
-        file_content: TEST_BASH_FILE_CONTENT,
-        tags: %w[bash documentation Tips]
+        filename: 'builtin',
+        file_content: TEST_SHELL_BASH__FILE_CONTENT,
+        tags: %w[bash builtin documentation]
       },
       {
         target_dir: '/Users/hy/repo/memorandum/memo/',
-        absolute_path: '/Users/hy/repo/memorandum/memo/shell/bash/exit-status.md',
-        parent_directory: '/Users/hy/repo/memorandum/memo/shell/bash/',
-        relative_path: 'shell/bash/',
-        filename: 'exit-status',
-        file_content: TEST_EXIT_STATUS_FILE_CONTENT,
-        tags: %w[bash test status]
-      },
-      {
-        target_dir: '/Users/hy/repo/memorandum/memo/',
-        absolute_path: '/Users/hy/repo/memorandum/memo/shell/bash/expansion/history-expansion.md',
+        absolute_path: '/Users/hy/repo/memorandum/memo/shell/bash/expansion/expansion.md',
         parent_directory: '/Users/hy/repo/memorandum/memo/shell/bash/expansion/',
         relative_path: 'shell/bash/expansion/',
-        filename: 'history-expansion',
-        file_content: TEST_HISTORY_EXPANSION_FILE_CONTENT,
+        filename: 'expansion',
+        file_content: TEST_EXPANSION_FILE_CONTENT,
         tags: %w[bash expansion]
       },
       {
         target_dir: '/Users/hy/repo/memorandum/memo/',
-        absolute_path: '/Users/hy/repo/memorandum/memo/shell/bash/for.md',
-        parent_directory: '/Users/hy/repo/memorandum/memo/shell/bash/',
-        relative_path: 'shell/bash/',
-        filename: 'for',
-        file_content: TEST_FOR_FILE_CONTENT,
-        tags: %w[bash syntax documentation]
+        absolute_path: '/Users/hy/repo/memorandum/memo/shell/bash/expansion/parameter-expansion.md',
+        parent_directory: '/Users/hy/repo/memorandum/memo/shell/bash/expansion/',
+        relative_path: 'shell/bash/expansion/',
+        filename: 'parameter-expansion',
+        file_content: TEST_PARAMETER_EXPANSION_FILE_CONTENT,
+        tags: %w[bash expansion]
       },
       {
         target_dir: '/Users/hy/repo/memorandum/memo/',
-        absolute_path: '/Users/hy/repo/memorandum/memo/shell/bash/redirection.md',
+        absolute_path: '/Users/hy/repo/memorandum/memo/shell/bash/operator.md',
         parent_directory: '/Users/hy/repo/memorandum/memo/shell/bash/',
         relative_path: 'shell/bash/',
-        filename: 'redirection',
-        file_content: TEST_REDIRECTION_FILE_CONTENT,
-        tags: ['bash', 'Redirection', 'I/O', 'documentation']
+        filename: 'operator',
+        file_content: TEST_OPERATOR_FILE_CONTENT,
+        tags: %w[bash documentation operator syntax]
       },
       {
         target_dir: '/Users/hy/repo/memorandum/memo/',
-        absolute_path: '/Users/hy/repo/memorandum/memo/shell/bash/special-parameters.md',
+        absolute_path: '/Users/hy/repo/memorandum/memo/shell/bash/shebang.md',
         parent_directory: '/Users/hy/repo/memorandum/memo/shell/bash/',
         relative_path: 'shell/bash/',
-        filename: 'special-parameters',
-        file_content: TEST_SPECIAL_PARAMETERS_FILE_CONTENT,
-        tags: %w[bash Notation Tips documentation]
+        filename: 'shebang',
+        file_content: TEST_SHEBANG_FILE_CONTENT,
+        tags: %w[bash Notation Tips]
       },
       {
         target_dir: '/Users/hy/repo/memorandum/memo/',
-        absolute_path: '/Users/hy/repo/memorandum/memo/shell/zsh/command-history.md',
+        absolute_path: '/Users/hy/repo/memorandum/memo/shell/bash/test.md',
+        parent_directory: '/Users/hy/repo/memorandum/memo/shell/bash/',
+        relative_path: 'shell/bash/',
+        filename: 'test',
+        file_content: TEST_TEST_FILE_CONTENT,
+        tags: %w[bash 条件 documentation]
+      },
+      {
+        target_dir: '/Users/hy/repo/memorandum/memo/',
+        absolute_path: '/Users/hy/repo/memorandum/memo/shell/zsh/zsh.md',
         parent_directory: '/Users/hy/repo/memorandum/memo/shell/zsh/',
         relative_path: 'shell/zsh/',
-        filename: 'command-history',
-        file_content: TEST_COMMAND_HISTORY_FILE_CONTENT,
-        tags: ['zsh', 'documentation', 'command history']
+        filename: 'zsh',
+        file_content: TEST_ZSH_FILE_CONTENT,
+        tags: %w[zsh documentation Tips completion]
       },
       {
         target_dir: '/Users/hy/repo/memorandum/memo/',
-        absolute_path: '/Users/hy/repo/memorandum/memo/test-double.md',
-        parent_directory: '/Users/hy/repo/memorandum/memo/',
-        relative_path: './',
-        filename: 'test-double',
-        file_content: TEST_TEST_DOUBLE_FILE_CONTENT,
-        tags: %w[Test glossary]
-      },
-      {
-        target_dir: '/Users/hy/repo/memorandum/memo/',
-        absolute_path: '/Users/hy/repo/memorandum/memo/tui/ghostty.md',
+        absolute_path: '/Users/hy/repo/memorandum/memo/tui/emacs.md',
         parent_directory: '/Users/hy/repo/memorandum/memo/tui/',
         relative_path: 'tui/',
-        filename: 'ghostty',
-        file_content: TEST_GHOSTTY_FILE_CONTENT,
-        tags: %w[TUI Terminal]
+        filename: 'emacs',
+        file_content: TEST_EMACS_FILE_CONTENT,
+        tags: %w[TUI Tips]
       },
       {
         target_dir: '/Users/hy/repo/memorandum/memo/',
-        absolute_path: '/Users/hy/repo/memorandum/memo/tui/tig.md',
+        absolute_path: '/Users/hy/repo/memorandum/memo/tui/lazygit.md',
         parent_directory: '/Users/hy/repo/memorandum/memo/tui/',
         relative_path: 'tui/',
-        filename: 'tig',
-        file_content: TEST_TIG_FILE_CONTENT,
+        filename: 'lazygit',
+        file_content: TEST_LAZYGIT_FILE_CONTENT,
         tags: %w[TUI Terminal git]
       },
       {
-        target_dir: '/Users/hy/repo/private-memo/memo/',
-        absolute_path: '/Users/hy/repo/private-memo/memo/architecture/cc.md',
-        parent_directory: '/Users/hy/repo/private-memo/memo/architecture/',
-        relative_path: 'architecture/',
-        filename: 'cc',
-        file_content: TEST_CC_FILE_CONTENT,
-        tags: %w[architecture metrics]
+        target_dir: '/Users/hy/repo/memorandum/memo/',
+        absolute_path: '/Users/hy/repo/memorandum/memo/tui/tmux.md',
+        parent_directory: '/Users/hy/repo/memorandum/memo/tui/',
+        relative_path: 'tui/',
+        filename: 'tmux',
+        file_content: TEST_TMUX_FILE_CONTENT,
+        tags: %w[TUI Terminal]
       },
       {
         target_dir: '/Users/hy/repo/private-memo/memo/',
-        absolute_path: '/Users/hy/repo/private-memo/memo/architecture/principles.md',
+        absolute_path: '/Users/hy/repo/private-memo/memo/architecture/null.md',
         parent_directory: '/Users/hy/repo/private-memo/memo/architecture/',
         relative_path: 'architecture/',
-        filename: 'principles',
-        file_content: TEST_PRINCIPLES_FILE_CONTENT,
+        filename: 'null',
+        file_content: TEST_NULL_FILE_CONTENT,
         tags: []
       },
       {
         target_dir: '/Users/hy/repo/private-memo/memo/',
-        absolute_path: '/Users/hy/repo/private-memo/memo/books/compiler/compiler-memo.md',
-        parent_directory: '/Users/hy/repo/private-memo/memo/books/compiler/',
-        relative_path: 'books/compiler/',
-        filename: 'compiler-memo',
-        file_content: TEST_COMPILER_MEMO_FILE_CONTENT,
-        tags: ['コンパイラ']
+        absolute_path: '/Users/hy/repo/private-memo/memo/architecture/unit-test.md',
+        parent_directory: '/Users/hy/repo/private-memo/memo/architecture/',
+        relative_path: 'architecture/',
+        filename: 'unit-test',
+        file_content: TEST_UNIT_TEST_FILE_CONTENT,
+        tags: %w[architecture metrics テスト 単体テスト]
       },
       {
         target_dir: '/Users/hy/repo/private-memo/memo/',
-        absolute_path: '/Users/hy/repo/private-memo/memo/books/was-book/chapter-3.md',
-        parent_directory: '/Users/hy/repo/private-memo/memo/books/was-book/',
-        relative_path: 'books/was-book/',
-        filename: 'chapter-3',
-        file_content: TEST_CHAPTER_3_FILE_CONTENT,
-        tags: %w[Security HTTP]
+        absolute_path: '/Users/hy/repo/private-memo/memo/books/tdd/set-the-table.md',
+        parent_directory: '/Users/hy/repo/private-memo/memo/books/tdd/',
+        relative_path: 'books/tdd/',
+        filename: 'set-the-table',
+        file_content: TEST_SET_THE_TABLE_FILE_CONTENT,
+        tags: %w[テスト駆動開発 AAA]
       },
       {
         target_dir: '/Users/hy/repo/private-memo/memo/',
-        absolute_path: '/Users/hy/repo/private-memo/memo/english/commit-messages.md',
+        absolute_path: '/Users/hy/repo/private-memo/memo/english/chat.md',
         parent_directory: '/Users/hy/repo/private-memo/memo/english/',
         relative_path: 'english/',
-        filename: 'commit-messages',
-        file_content: TEST_COMMIT_MESSAGES_FILE_CONTENT,
-        tags: %w[English Messages git]
+        filename: 'chat',
+        file_content: TEST_CHAT_FILE_CONTENT,
+        tags: %w[English Messages]
       },
       {
         target_dir: '/Users/hy/repo/private-memo/memo/',
-        absolute_path: '/Users/hy/repo/private-memo/memo/english/prompt-ai.md',
+        absolute_path: '/Users/hy/repo/private-memo/memo/english/phonetic.md',
         parent_directory: '/Users/hy/repo/private-memo/memo/english/',
         relative_path: 'english/',
-        filename: 'prompt-ai',
-        file_content: TEST_PROMPT_AI_FILE_CONTENT,
-        tags: ['English', 'AI prompt']
+        filename: 'phonetic',
+        file_content: TEST_PHONETIC_FILE_CONTENT,
+        tags: %w[English Vocabulary phonetic keyboard]
       },
       {
         target_dir: '/Users/hy/repo/private-memo/memo/',
-        absolute_path: '/Users/hy/repo/private-memo/memo/english/vocabulary-about-computer.md',
+        absolute_path: '/Users/hy/repo/private-memo/memo/english/review.md',
         parent_directory: '/Users/hy/repo/private-memo/memo/english/',
         relative_path: 'english/',
-        filename: 'vocabulary-about-computer',
-        file_content: TEST_VOCABULARY_ABOUT_COMPUTER_FILE_CONTENT,
-        tags: %w[English Vocabulary]
+        filename: 'review',
+        file_content: TEST_REVIEW_FILE_CONTENT,
+        tags: %w[English Messages]
       },
       {
         target_dir: '/Users/hy/repo/private-memo/memo/',
-        absolute_path: '/Users/hy/repo/private-memo/memo/english/vocabulary.md',
-        parent_directory: '/Users/hy/repo/private-memo/memo/english/',
-        relative_path: 'english/',
-        filename: 'vocabulary',
-        file_content: TEST_VOCABULARY_FILE_CONTENT,
-        tags: %w[English Vocabulary]
+        absolute_path: '/Users/hy/repo/private-memo/memo/english/vocabulary/division.md',
+        parent_directory: '/Users/hy/repo/private-memo/memo/english/vocabulary/',
+        relative_path: 'english/vocabulary/',
+        filename: 'division',
+        file_content: TEST_DIVISION_FILE_CONTENT,
+        tags: %w[English Vocabulary 演算]
+      },
+      {
+        target_dir: '/Users/hy/repo/private-memo/memo/',
+        absolute_path: '/Users/hy/repo/private-memo/memo/english/vocabulary/poem.md',
+        parent_directory: '/Users/hy/repo/private-memo/memo/english/vocabulary/',
+        relative_path: 'english/vocabulary/',
+        filename: 'poem',
+        file_content: TEST_POEM_FILE_CONTENT,
+        tags: %w[English Vocabulary poem books]
       },
       {
         target_dir: '/Users/hy/repo/private-memo/memo/',
@@ -3398,6 +3155,24 @@ module Memo
         filename: 'ruigo',
         file_content: TEST_RUIGO_FILE_CONTENT,
         tags: ['日本語']
+      },
+      {
+        target_dir: '/Users/hy/repo/private-memo/memo/',
+        absolute_path: '/Users/hy/repo/private-memo/memo/math/group.md',
+        parent_directory: '/Users/hy/repo/private-memo/memo/math/',
+        relative_path: 'math/',
+        filename: 'group',
+        file_content: TEST_GROUP_FILE_CONTENT,
+        tags: %w[数学 代数学 群 group]
+      },
+      {
+        target_dir: '/Users/hy/repo/private-memo/memo/',
+        absolute_path: '/Users/hy/repo/private-memo/memo/math/ring.md',
+        parent_directory: '/Users/hy/repo/private-memo/memo/math/',
+        relative_path: 'math/',
+        filename: 'ring',
+        file_content: TEST_RING_FILE_CONTENT,
+        tags: %w[数学 代数学 環 ring]
       }
     ].freeze
   end

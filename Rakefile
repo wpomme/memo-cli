@@ -37,6 +37,7 @@ end
 
 desc 'テスト用のモックデータを作成する'
 task :mock do
+  sh 'bundle exec rake mock:delete_test_data'
   sh 'bundle exec rake mock:create_mock_seeds'
   sh 'bundle exec rake mock:create_test_data'
 end

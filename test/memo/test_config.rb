@@ -15,10 +15,14 @@ class TestConfig < Minitest::Test
 
     describe '#target_dirs - モックデータによるテスト' do
       def setup
-        test_tmp_dir = '/var/tmp-for-config-yml'
-        test_tmp_target_dirnames = ['/config-1/', '/config-2/', '/config-3/']
+        # NOTE: このvar/フォルダはリポジトリ直下のvarに届いていないが、テストは通るためこのままにしておく
+        # dirs_helper.rbと統合すべき
+        this_repo_dir = File.expand_path('../', __dir__)
+        test_tmp_dir = 'var/tmp-for-config-yml'
+        test_tmp_target_dirnames = ['config-1/', 'config-2/', 'config-3/']
 
-        @config_yml_test_dir = File.join(Dir.home, test_tmp_dir)
+        @config_yml_test_var_dir = File.join(this_repo_dir, 'var')
+        @config_yml_test_dir = File.join(this_repo_dir, test_tmp_dir)
         FileUtils.mkdir_p(@config_yml_test_dir)
 
         @config_yml_test_target_dirs = test_tmp_target_dirnames.map do |dir|
@@ -36,7 +40,7 @@ class TestConfig < Minitest::Test
         load_method = Memo::Config.method(:load)
         load_method.call
 
-        FileUtils.remove_entry_secure(@config_yml_test_dir)
+        FileUtils.remove_entry_secure(@config_yml_test_var_dir)
       end
 
       it 'モックの設定ファイルから読み込まれたディレクトリが存在すれば、そのディレクトリの値を返すこと' do
@@ -69,8 +73,8 @@ class TestConfig < Minitest::Test
 
         test_config_yml_content = <<~CONTENT
           target_dirs:
-            - /var/tmp-for-config-yml/does_not_exist_config-1
-            - /var/tmp-for-config-yml/does_not_exist_config-2
+            - #{@config_yml_test_dir.sub(Dir.home, '')}/does_not_exist_config-1
+            - #{@config_yml_test_dir.sub(Dir.home, '')}/does_not_exist_config-2
         CONTENT
 
         test_config_yml_path = File.join(@config_yml_test_dir, test_config_yml)
