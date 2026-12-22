@@ -2,7 +2,7 @@
 
 require_relative '../../helper'
 
-class TestViewDirs < Minitest::Test
+class TestViewModelDirs < Minitest::Test
   describe 'ViewModel::Dirs' do
     include MemoLifecycleHooks
     include Memo::ViewModel

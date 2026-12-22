@@ -2,7 +2,7 @@
 
 require_relative '../../helper'
 
-class TestService < Minitest::Test
+class TestDirectoryLoader < Minitest::Test
   describe('Loader::DirectoryLoader') do
     include MemoLifecycleHooks
 

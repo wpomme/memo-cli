@@ -2,7 +2,7 @@
 
 require_relative '../../helper'
 
-class TestViewSearch < Minitest::Test
+class TestViewModelSearch < Minitest::Test
   describe 'ViewModel::Search' do
     include MemoLifecycleHooks
 

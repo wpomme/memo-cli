@@ -2,7 +2,7 @@
 
 require_relative '../../helper'
 
-class TestViewRead < Minitest::Test
+class TestViewModelRead < Minitest::Test
   describe 'ViewModel::Read' do
     include MemoLifecycleHooks
 

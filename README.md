@@ -4,7 +4,7 @@
 
 ### 使い方
 - [メモ帳](https://github.com/wpomme/memorandum) と連動させて使う
-- `/memo-cli/config/yml` に、このメモフォルダを指定する
+- `/memo-cli/config.yml` に、このメモフォルダを指定する
 
 ### コマンドの使い方を調べるには
 ```bash

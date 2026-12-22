@@ -2,7 +2,7 @@
 
 require_relative '../../helper'
 
-class TestViewTags < Minitest::Test
+class TestViewModelTags < Minitest::Test
   describe 'ViewModel::Tags' do
     include MemoLifecycleHooks
     include Memo::ViewModel
