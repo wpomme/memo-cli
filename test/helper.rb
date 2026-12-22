@@ -10,26 +10,6 @@ require 'minitest/spec'
 require 'minitest/expectations'
 require 'minitest/mock'
 
-module MemoDBTestLifecycleHooks
-  def setup
-    super
-    test_database_filename = 'memo_test.db'
-    @test_database_path = Memo::Config.target_database(database_filename: test_database_filename)
-    @db = Memo::Database.db(database_path: @test_database_path)
-    Memo::Database::Setup.new(@db).prepare
-  end
-
-  # def teardown
-  #   puts "#{name}: #{Sequel::DATABASES.size}" unless Sequel::DATABASES.empty?
-  #   super
-  # end
-
-  def total_tag_size
-    tag_size_by_filename = Memo::FileLoader.new.absolute_filename_to_tags.transform_values(&:size)
-    tag_size_by_filename.values.inject(:+)
-  end
-end
-
 module MemoLifecycleHooks
   def setup
     super
