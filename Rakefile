@@ -1,10 +1,8 @@
 # frozen_string_literal: true
 
 # rake build, install, releaseに必要
-require 'bundler/gem_tasks'
 # rake testを実行するのに必要
 require 'minitest/test_task'
-require 'English'
 
 Minitest::TestTask.create :test
 
@@ -61,20 +59,5 @@ namespace :mock do
     require_relative 'test/test_memo_data_creator'
     tdc = TestMemoDataCreator.new
     tdc.delete
-  end
-end
-
-namespace :db do
-  desc 'DBにデータを挿入する'
-  task :seeds do
-    db = Memo::Database.db
-    Memo::Database::Setup.new(db).execute
-  end
-
-  desc 'DBにテストデータを挿入する'
-  task :seeds_test do
-    database_path = Memo::Config.target_database(database_filename: 'memo_test.db')
-    db = Memo::Database.db(database_path: database_path)
-    Memo::Database::Setup.new(db).execute
   end
 end

@@ -3,7 +3,6 @@
 require 'yaml'
 require 'rainbow'
 require 'optparse'
-require 'sequel'
 require 'forwardable'
 
 require_relative 'memo/config'

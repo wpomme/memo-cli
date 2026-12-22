@@ -35,9 +35,6 @@ memo list
 # モックを作成
 rake mock
 
-# DBにデータを挿入する
-rake db:seeds
-
 ## lintで何もなければOK
 rake lint
 

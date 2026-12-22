@@ -6,9 +6,6 @@
 
 3. 実行順: Command => SubCommand => SubCommandParser => SubCommand => Command => View => ViewModel => Loader => ViewModel => View
 4. その他のクラスやディレクトリについて
-    - database
-        - 対象のディレクトリの情報をsqlite3に保存するためのフォルダ
-        - 値を保存するまでで、実用には至っていない
     - Config
         - config/config.ymlを読み取るためのモジュール
 
